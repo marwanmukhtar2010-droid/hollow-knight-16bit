@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#060a12">
+<meta name="description" content="هولو نايت بنمط 16-بت — لعبة معجبين بأصول أصلية تعمل على الهاتف والكمبيوتر.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="هولو نايت 16">
+<link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<title>هولو نايت — إصدار 16-بت</title>
+<style>
+/*__FONT_CSS__*/
+/*__STYLES__*/
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="frame">
+    <canvas id="game" width="480" height="270" aria-label="شاشة اللعبة"></canvas>
+    <div id="vignette" aria-hidden="true"></div>
+    <div id="crt" aria-hidden="true"></div>
+
+    <!-- الواجهة العلوية -->
+    <div id="hud" class="hidden" aria-hidden="true">
+      <div id="hud-vitals">
+        <div id="soul-orb"><div id="soul-fill"></div></div>
+        <div id="masks"></div>
+      </div>
+      <div id="hud-geo">
+        <span id="geo-count">0</span>
+        <svg class="ico-geo" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0.6 11.4 6 6 11.4 0.6 6Z" fill="#ffd58a"/><path d="M6 2.6 9.4 6 6 9.4 2.6 6Z" fill="#fff3cf"/></svg>
+      </div>
+      <button id="btn-touch-pause" class="mini-btn" aria-label="إيقاف مؤقت">Ⅱ</button>
+    </div>
+
+    <div id="fps" class="hidden"></div>
+    <div id="banner" class="hidden"><div id="banner-title"></div><div id="banner-sub"></div></div>
+    <div id="toast" class="hidden"></div>
+    <div id="prompt" class="hidden"></div>
+
+    <!-- تحكم اللمس -->
+    <div id="touch" class="hidden" aria-hidden="true">
+      <div id="stick">
+        <div id="stick-base"><div id="stick-knob"></div></div>
+      </div>
+      <div id="tbtns">
+        <button class="tbtn tbtn-act hidden" id="t-act" data-act="interact" aria-label="تفاعل"><span>تفاعل</span></button>
+        <button class="tbtn tbtn-cast" data-act="cast" aria-label="تعويذة"><span>تعويذة</span></button>
+        <button class="tbtn tbtn-dash" data-act="dash" aria-label="اندفاع"><span>اندفاع</span></button>
+        <button class="tbtn tbtn-atk" data-act="attack" aria-label="ضربة"><span>ضربة</span></button>
+        <button class="tbtn tbtn-jump" data-act="jump" aria-label="قفز"><span>قفز</span></button>
+      </div>
+    </div>
+
+    <!-- نافذة اللافتات -->
+    <div id="dialog" class="hidden" role="dialog" aria-live="polite">
+      <div id="dialog-text"></div>
+      <div class="dialog-hint">اضغط E أو المس النافذة للإغلاق</div>
+    </div>
+
+    <!-- شاشة الموت -->
+    <div id="death" class="overlay hidden">
+      <div class="death-box">
+        <div class="death-text">لقد سقطت...</div>
+        <div class="death-sub">تعود إلى آخر مقعد</div>
+      </div>
+    </div>
+
+    <!-- شاشة التحميل -->
+    <div id="loading" class="overlay hidden">
+      <div class="load-box">
+        <div class="load-title" id="load-title">جارٍ التحميل...</div>
+        <div class="load-bar"><div class="load-fill" id="load-fill"></div></div>
+        <div class="load-label" id="load-label"></div>
+      </div>
+    </div>
+
+    <!-- شاشة العنوان -->
+    <div id="screen-title" class="screen">
+      <div class="title-wrap">
+        <div class="title-kicker">إصدار 16-بت</div>
+        <h1 class="title-main">هولو نايت</h1>
+        <div class="title-sub">رحلة الفارس الصامت في هالونست — لعبة معجبين بأصول أصلية</div>
+        <div class="menu" id="title-menu">
+          <button class="btn primary" id="btn-start">بدء الرحلة</button>
+          <button class="btn" id="btn-continue">متابعة</button>
+          <button class="btn" id="btn-settings-title">الإعدادات</button>
+        </div>
+        <div class="title-controls">الأسهم/WASD للحركة • المسافة قفز • J ضربة • K اندفاع • L تعويذة/تركيز • E تفاعل</div>
+        <div class="title-foot"><span id="title-version"></span> — <span id="title-storage"></span></div>
+      </div>
+    </div>
+
+    <!-- شاشة الإيقاف -->
+    <div id="screen-pause" class="screen dim hidden">
+      <div class="panel">
+        <h2>إيقاف مؤقت</h2>
+        <div class="menu">
+          <button class="btn primary" id="btn-resume">متابعة اللعب</button>
+          <button class="btn" id="btn-save-now">حفظ الحالة</button>
+          <button class="btn" id="btn-pause-settings">الإعدادات</button>
+          <button class="btn" id="btn-export">تصدير الحفظ</button>
+          <button class="btn" id="btn-import">استيراد الحفظ</button>
+          <button class="btn danger" id="btn-quit">حفظ والخروج إلى القائمة</button>
+        </div>
+        <div class="pause-stats" id="pause-stats"></div>
+      </div>
+    </div>
+
+    <!-- شاشة الإعدادات -->
+    <div id="screen-settings" class="screen dim hidden">
+      <div class="panel">
+        <h2>الإعدادات</h2>
+        <div class="setting">
+          <label for="set-music">الموسيقى</label>
+          <input id="set-music" type="range" min="0" max="100" step="5" value="70">
+          <span class="val" id="val-music">70</span>
+        </div>
+        <div class="setting">
+          <label for="set-sfx">المؤثرات الصوتية</label>
+          <input id="set-sfx" type="range" min="0" max="100" step="5" value="80">
+          <span class="val" id="val-sfx">80</span>
+        </div>
+        <div class="setting">
+          <label>أزرار اللمس</label>
+          <div class="seg" id="set-touch">
+            <button type="button" data-v="auto">تلقائي</button>
+            <button type="button" data-v="on">تشغيل</button>
+            <button type="button" data-v="off">إيقاف</button>
+          </div>
+        </div>
+        <div class="setting"><label for="set-shake">اهتزاز الكاميرا</label><input id="set-shake" type="checkbox" checked></div>
+        <div class="setting"><label for="set-crt">فلتر CRT</label><input id="set-crt" type="checkbox"></div>
+        <div class="setting"><label for="set-fps">عدّاد الإطارات</label><input id="set-fps" type="checkbox"></div>
+        <div class="setting offline-row" id="offline-row">
+          <button class="btn small" id="btn-offline" type="button">تنزيل الكل للعب دون اتصال</button>
+          <span id="offline-status"></span>
+        </div>
+        <div class="menu"><button class="btn primary" id="btn-settings-close">رجوع</button></div>
+        <div class="settings-note">كل الأصول الفنية والألحان في هذه اللعبة أصلية ومولّدة خصيصًا لهذا العمل المعجب غير التجاري.</div>
+      </div>
+    </div>
+
+    <!-- صندوق الخطأ -->
+    <div id="error-box" class="overlay hidden">
+      <div class="panel small">
+        <h2>حدث خطأ</h2>
+        <p id="error-text"></p>
+        <div class="menu"><button class="btn primary" id="btn-error-retry">إعادة المحاولة</button></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- تلميح تدوير الهاتف (يغطي كامل الشاشة) -->
+  <div id="rotate" aria-hidden="true"><div class="rotate-box"><div class="rotate-ico">▭</div><div>أَدِر هاتفك أفقيًا للعب</div></div></div>
+</div>
+<input type="file" id="import-file" accept="application/json,.json" hidden>
+<script>
+/*__MANIFEST__*/
+</script>
+<script>
+/*__SCRIPTS__*/
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "hollow-knight-16",
+  "version": "0.1.0",
+  "private": true,
+  "description": "هولو نايت — إصدار 16-بت: لعبة معجبين بأصول فنية وألحان أصلية تعمل على الهاتف والكمبيوتر من ملف dist/index.html واحد.",
+  "license": "SEE LICENSE IN README.md",
+  "scripts": {
+    "art": "python tools/gen_art.py",
+    "icons": "python tools/gen_icons.py",
+    "packs": "node tools/gen_packs.mjs",
+    "build": "node tools/build.mjs",
+    "assets": "node tools/gen_packs.mjs && node tools/build.mjs",
+    "serve": "node tools/serve.mjs",
+    "test": "node tools/e2e.mjs smoke && node tools/e2e.mjs deep",
+    "test:ui": "node tools/e2e.mjs touch && node tools/e2e.mjs http --http",
+    "test:all": "node tools/e2e.mjs smoke && node tools/e2e.mjs smoke --http && node tools/e2e.mjs deep && node tools/e2e.mjs touch && node tools/e2e.mjs http --http"
+  }
+}

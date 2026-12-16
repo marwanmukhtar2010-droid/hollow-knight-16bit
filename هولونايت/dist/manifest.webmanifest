@@ -1,0 +1,21 @@
+{
+  "name": "هولو نايت — إصدار 16-بت",
+  "short_name": "هولو نايت 16",
+  "description": "لعبة معجبين بنمط 16-بت بأصول فنية وألحان أصلية — تعمل على الهاتف والكمبيوتر.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#02050a",
+  "theme_color": "#060a12",
+  "categories": ["games"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
