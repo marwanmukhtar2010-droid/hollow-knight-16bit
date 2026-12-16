@@ -1,0 +1,267 @@
+/* ===== الأنماط العامة ===== */
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+  background: #02050a; color: #e8f1fa;
+  font-family: 'HK Arabic', 'Cairo', 'Segoe UI', Tahoma, 'Noto Sans Arabic', sans-serif;
+  overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+}
+button { font-family: inherit; color: inherit; }
+.hidden { display: none !important; }
+
+#app {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 40%, #0a1422 0%, #02050a 78%);
+  touch-action: none;
+}
+
+#frame {
+  position: relative; overflow: hidden; background: #050a12;
+  width: min(100vw, 177.7778vh); height: min(100vh, 56.25vw);
+  font-size: calc(min(100vw, 177.7778vh) / 44);
+  box-shadow: 0 0 3em rgba(0, 0, 0, 0.85);
+}
+#game { position: absolute; inset: 0; width: 100%; height: 100%; display: block; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+#vignette {
+  position: absolute; inset: 0; pointer-events: none; z-index: 10;
+  background: radial-gradient(ellipse at center, transparent 58%, rgba(1, 4, 10, 0.55) 100%);
+  opacity: 0.55;
+}
+#crt {
+  position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: 0; transition: opacity 0.2s;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 1px, transparent 1px, transparent 3px);
+  mix-blend-mode: multiply;
+}
+.crt-on #crt { opacity: 1; }
+
+/* ===== الواجهة العلوية ===== */
+#hud { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+#hud-vitals { position: absolute; top: 0.55em; right: 0.7em; display: flex; align-items: center; gap: 0.45em; }
+#soul-orb {
+  position: relative; width: 1.55em; height: 1.55em; border-radius: 50%; overflow: hidden;
+  border: 0.1em solid #cfe3f2; background: rgba(4, 10, 18, 0.8);
+  box-shadow: 0 0 0.5em rgba(111, 214, 234, 0.35), inset 0 0 0.3em rgba(0, 0, 0, 0.7);
+}
+#soul-fill {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 0%;
+  background: linear-gradient(180deg, #d6f9ff 0%, #6fd6ea 45%, #2f86a3 100%);
+  transition: height 0.12s linear;
+}
+#soul-orb::after {
+  content: ""; position: absolute; left: 22%; top: 14%; width: 26%; height: 22%; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+#masks { display: flex; gap: 0.1em; }
+.mask-ico { width: 1.05em; height: 1.05em; display: block; filter: drop-shadow(0 0.05em 0 rgba(0, 0, 0, 0.6)); }
+.mask-ico .mask-body { fill: #f2f0e8; }
+.mask-ico .mask-eye { fill: #0a0f18; }
+.mask-ico.empty .mask-body { fill: rgba(210, 228, 242, 0.08); stroke: rgba(207, 227, 242, 0.4); stroke-width: 1; }
+.mask-ico.empty .mask-eye { display: none; }
+#hud-geo {
+  position: absolute; top: 0.72em; left: 0.8em; display: flex; align-items: center; gap: 0.25em;
+  font-weight: 700; font-size: 0.62em; color: #ffe2a8; text-shadow: 0 0.08em 0 rgba(0, 0, 0, 0.7);
+  font-variant-numeric: tabular-nums;
+}
+.ico-geo { width: 1em; height: 1em; filter: drop-shadow(0 0.06em 0 rgba(0, 0, 0, 0.6)); }
+
+.mini-btn {
+  position: absolute; top: 0.24em; left: 3.1em; pointer-events: auto; cursor: pointer;
+  width: 2.5em; height: 2.5em; border-radius: 50%; border: 0.07em solid rgba(207, 227, 242, 0.5);
+  background: rgba(8, 16, 28, 0.72); color: #cfe3f2; font-size: 0.95em; line-height: 1; padding: 0;
+}
+.mini-btn:active { background: rgba(40, 70, 100, 0.8); }
+
+#fps {
+  position: absolute; bottom: 0.35em; left: 0.5em; z-index: 35; pointer-events: none;
+  font-size: 0.42em; font-family: Consolas, monospace; color: #9fe6f2; background: rgba(0, 0, 0, 0.45);
+  padding: 0.2em 0.5em; border-radius: 0.2em; font-variant-numeric: tabular-nums;
+}
+
+/* ===== اللافتات والرسائل ===== */
+#banner {
+  position: absolute; left: 0; right: 0; top: 13%; z-index: 21; text-align: center; pointer-events: none;
+  opacity: 0; transform: translateY(0.3em); transition: opacity 0.5s ease, transform 0.5s ease;
+  text-shadow: 0 0.08em 0 rgba(0, 0, 0, 0.8), 0 0 0.8em rgba(0, 0, 0, 0.7);
+}
+#banner.show { opacity: 1; transform: translateY(0); }
+#banner-title { font-size: 1.05em; font-weight: 700; color: #f4f1e8; letter-spacing: 0.01em; }
+#banner-sub { font-size: 0.5em; color: #9fe6f2; margin-top: 0.25em; opacity: 0.9; }
+#toast {
+  position: absolute; left: 50%; bottom: 13%; transform: translateX(-50%); z-index: 36;
+  background: rgba(6, 12, 22, 0.9); border: 0.08em solid rgba(127, 224, 240, 0.5); border-radius: 0.25em;
+  padding: 0.45em 0.9em; font-size: 0.55em; color: #eaf6ff; max-width: 82%; text-align: center;
+  box-shadow: 0 0.2em 0.8em rgba(0, 0, 0, 0.5); pointer-events: none;
+}
+#prompt {
+  position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); z-index: 22;
+  background: rgba(5, 11, 20, 0.86); border: 0.08em solid rgba(207, 227, 242, 0.45); border-radius: 0.25em;
+  padding: 0.4em 0.8em; font-size: 0.52em; color: #f2f0e8; white-space: nowrap; pointer-events: none;
+  max-width: 90%; overflow: hidden; text-overflow: ellipsis;
+}
+#prompt .key {
+  display: inline-block; min-width: 1.5em; text-align: center; padding: 0 0.3em; margin-left: 0.45em;
+  background: #cfe3f2; color: #0a1420; border-radius: 0.2em; font-weight: 700; font-size: 0.9em;
+}
+
+/* ===== النوافذ والشاشات ===== */
+.screen { position: absolute; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; }
+.screen.dim { background: rgba(2, 5, 11, 0.74); backdrop-filter: blur(2px); }
+.overlay { position: absolute; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; background: rgba(2, 5, 11, 0.82); }
+
+.btn {
+  font-size: 0.62em; font-weight: 700; padding: 0.52em 1.2em; min-width: 10.5em;
+  border: 0.08em solid #48627f; background: linear-gradient(180deg, #1d2e45 0%, #101a2a 100%);
+  color: #e8f1fa; border-radius: 0.18em; cursor: pointer;
+  box-shadow: 0 0.14em 0 #04080f, inset 0 0.05em 0 rgba(255, 255, 255, 0.08);
+  transition: transform 0.06s, background 0.15s, border-color 0.15s;
+  touch-action: manipulation;
+}
+.btn:hover, .btn:focus-visible { outline: none; border-color: #7fe0f0; background: linear-gradient(180deg, #25405f 0%, #14233a 100%); }
+.btn:active { transform: translateY(0.08em); box-shadow: 0 0.06em 0 #04080f; }
+.btn.primary { border-color: #6fc9dc; background: linear-gradient(180deg, #1f4a5e 0%, #113042 100%); color: #f4fbff; }
+.btn.primary:hover, .btn.primary:focus-visible { background: linear-gradient(180deg, #2a627a 0%, #163f54 100%); }
+.btn.danger { border-color: #7a4a52; color: #ffd9d9; }
+.btn.small { font-size: 0.52em; min-width: 0; padding: 0.45em 0.8em; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; filter: grayscale(0.4); }
+
+.menu { display: flex; flex-direction: column; align-items: center; gap: 0.38em; }
+
+/* شاشة العنوان */
+#screen-title { z-index: 40; }
+.title-wrap {
+  width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding: 0.9em 1em 1em; text-align: center;
+  background: linear-gradient(180deg, rgba(3, 6, 12, 0) 0%, rgba(3, 6, 12, 0.06) 34%, rgba(3, 6, 12, 0.5) 56%, rgba(3, 6, 12, 0.86) 74%, rgba(3, 6, 12, 0.96) 100%);
+}
+.title-kicker {
+  font-size: 0.5em; font-weight: 700; color: #7fe0f0; letter-spacing: 0.28em; margin-bottom: 0.2em;
+  text-shadow: 0 0 0.6em rgba(127, 224, 240, 0.6);
+}
+.title-main {
+  margin: 0; font-size: 2.25em; line-height: 1.1; font-weight: 700; color: #f4f1e8;
+  text-shadow: 0 0.055em 0 #172539, 0 0.1em 0 #060c15, 0 0 0.7em rgba(127, 224, 240, 0.32);
+}
+.title-sub { font-size: 0.52em; color: #b9cadb; margin: 0.55em 0 0.75em; text-shadow: 0 0.1em 0.3em rgba(0, 0, 0, 0.8); }
+#title-menu { margin-bottom: 0.65em; }
+.title-controls { font-size: 0.44em; color: #8fa6bd; line-height: 1.7; max-width: 90%; }
+.title-foot { font-size: 0.4em; color: #5d748c; margin-top: 0.5em; }
+
+/* اللوحات */
+.panel {
+  background: rgba(7, 13, 23, 0.96); border: 0.09em solid #35506d; border-radius: 0.22em;
+  padding: 0.9em 1.15em; width: 88%; max-width: 25em; max-height: 95%; overflow-y: auto;
+  box-shadow: 0 0 2em rgba(0, 0, 0, 0.6), inset 0 0 0 0.06em rgba(127, 224, 240, 0.08);
+  touch-action: pan-y;
+}
+.panel.small { max-width: 20em; text-align: center; }
+.panel h2 {
+  margin: 0 0 0.6em; font-size: 0.95em; font-weight: 700; color: #f4f1e8; text-align: center;
+  padding-bottom: 0.35em; border-bottom: 0.06em solid rgba(127, 224, 240, 0.22);
+}
+.panel .menu { margin-top: 0.55em; }
+.panel p { font-size: 0.56em; line-height: 1.8; color: #c8d8e8; }
+
+.pause-stats {
+  margin-top: 0.65em; padding-top: 0.45em; border-top: 0.06em dashed rgba(127, 224, 240, 0.18);
+  font-size: 0.46em; color: #8fa6bd; text-align: center; line-height: 1.9;
+}
+
+.setting {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.6em;
+  font-size: 0.56em; padding: 0.45em 0; border-bottom: 0.05em dashed rgba(127, 224, 240, 0.14);
+}
+.setting label { flex: 0 0 auto; min-width: 6.5em; color: #d5e3f0; font-weight: 700; }
+.setting input[type="range"] { flex: 1; min-width: 0; accent-color: #6fd6ea; touch-action: pan-x; }
+.setting input[type="checkbox"] { width: 1.4em; height: 1.4em; accent-color: #6fd6ea; touch-action: manipulation; }
+.setting .val { width: 2.2em; text-align: center; color: #9fe6f2; font-variant-numeric: tabular-nums; }
+.seg { display: flex; gap: 0.2em; }
+.seg button {
+  font-size: 1em; padding: 0.25em 0.55em; border: 0.08em solid #3d5876; background: #0f1b2c;
+  color: #b9cadb; border-radius: 0.15em; cursor: pointer; touch-action: manipulation;
+}
+.seg button.on { background: #1f4a5e; border-color: #6fc9dc; color: #f4fbff; }
+.offline-row { flex-wrap: wrap; justify-content: flex-start; }
+#offline-status { font-size: 0.9em; color: #9fe6f2; opacity: 0.9; }
+.settings-note { margin-top: 0.6em; font-size: 0.42em; color: #6b8199; text-align: center; line-height: 1.8; }
+
+/* ===== التحميل ===== */
+#loading { z-index: 70; background: rgba(2, 5, 11, 0.9); }
+.load-box { width: 58%; max-width: 20em; font-size: 0.62em; text-align: center; }
+.load-title { font-weight: 700; color: #f4f1e8; margin-bottom: 0.7em; font-size: 1.05em; }
+.load-bar { height: 0.45em; border: 0.08em solid #3f5b78; background: rgba(4, 10, 18, 0.9); border-radius: 0.2em; overflow: hidden; }
+.load-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #2f86a3, #7fe0f0); transition: width 0.15s linear; }
+.load-label { margin-top: 0.55em; color: #9fe6f2; font-size: 0.85em; min-height: 1.4em; }
+
+/* ===== الموت ===== */
+#death { z-index: 65; background: rgba(2, 4, 9, 0.72); animation: fadeIn 0.5s ease; }
+.death-box { text-align: center; }
+.death-text { font-size: 1.45em; font-weight: 700; color: #eef6fb; letter-spacing: 0.02em; text-shadow: 0 0.06em 0 #0c1624, 0 0 0.8em rgba(127, 224, 240, 0.35); }
+.death-sub { margin-top: 0.45em; font-size: 0.55em; color: #9fb4c8; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ===== نافذة اللافتة ===== */
+#dialog {
+  position: absolute; left: 50%; bottom: 4.5%; transform: translateX(-50%); z-index: 45;
+  width: 84%; max-width: 30em; background: rgba(6, 12, 22, 0.96);
+  border: 0.09em solid #5d8aa6; border-radius: 0.22em; padding: 0.75em 0.95em 0.55em;
+  box-shadow: 0 0 1.6em rgba(0, 0, 0, 0.65), inset 0 0 0 0.05em rgba(127, 224, 240, 0.12);
+  cursor: pointer;
+}
+#dialog-text { font-size: 0.6em; line-height: 1.95; color: #e6f0f8; }
+.dialog-hint { margin-top: 0.55em; font-size: 0.44em; color: #7f97ae; text-align: left; }
+
+/* ===== تحكم اللمس ===== */
+#touch { position: absolute; inset: 0; z-index: 30; pointer-events: none; font-size: 1em; }
+@media (min-width: 900px) { #touch { font-size: 0.78em; } }
+#stick { position: absolute; left: 0; bottom: 0; width: 40%; height: 66%; pointer-events: auto; touch-action: none; }
+#stick-base {
+  position: absolute; left: 1.5em; bottom: 1.2em; width: 4.4em; height: 4.4em; border-radius: 50%;
+  border: 0.12em solid rgba(200, 230, 245, 0.4); background: radial-gradient(circle, rgba(30, 60, 90, 0.35) 0%, rgba(8, 16, 28, 0.28) 75%);
+  box-shadow: inset 0 0 0.6em rgba(127, 224, 240, 0.12);
+}
+#stick-knob {
+  position: absolute; left: 50%; top: 50%; width: 1.85em; height: 1.85em; border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, rgba(207, 235, 250, 0.72), rgba(70, 110, 145, 0.62));
+  border: 0.09em solid rgba(230, 245, 255, 0.55); box-shadow: 0 0.12em 0.3em rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+#tbtns { position: absolute; right: 1em; bottom: 1em; width: 15em; height: 11em; pointer-events: none; }
+.tbtn {
+  position: absolute; border-radius: 50%; border: 0.1em solid rgba(207, 227, 242, 0.5);
+  background: radial-gradient(circle at 35% 30%, rgba(44, 78, 110, 0.72), rgba(10, 20, 34, 0.68));
+  color: #eaf4fc; font-weight: 700; font-size: 1em; pointer-events: auto; touch-action: none;
+  display: flex; align-items: center; justify-content: center; text-align: center; padding: 0; line-height: 1.15;
+  box-shadow: 0 0.15em 0.35em rgba(0, 0, 0, 0.45), inset 0 0.08em 0 rgba(255, 255, 255, 0.1);
+  text-shadow: 0 0.08em 0.15em rgba(0, 0, 0, 0.7);
+}
+.tbtn span { font-size: 0.46em; pointer-events: none; padding: 0 0.2em; }
+.tbtn.pressed { background: radial-gradient(circle at 35% 30%, rgba(90, 160, 190, 0.9), rgba(25, 60, 85, 0.85)); transform: scale(0.95); }
+.tbtn-jump { right: 1.3em; bottom: 0.35em; width: 4.1em; height: 4.1em; }
+.tbtn-atk { right: 5.9em; bottom: 0.9em; width: 3.4em; height: 3.4em; }
+.tbtn-dash { right: 6.2em; bottom: 4.55em; width: 3em; height: 3em; }
+.tbtn-cast { right: 2.5em; bottom: 5.05em; width: 3.1em; height: 3.1em; }
+.tbtn-act {
+  right: 10.3em; bottom: 4.5em; width: auto; height: auto; min-width: 3.4em; padding: 0.5em 0.75em;
+  border-radius: 0.6em; border-color: #ffd58a; color: #ffe9bd;
+}
+.tbtn-act span { font-size: 0.52em; }
+
+/* ===== شاشة تدوير الهاتف ===== */
+#rotate {
+  display: none; position: fixed; inset: 0; z-index: 95; background: #03060c;
+  align-items: center; justify-content: center; text-align: center; font-size: clamp(16px, 4.5vw, 30px); color: #dbe9f4;
+}
+.rotate-ico { font-size: 2em; margin-bottom: 0.3em; color: #7fe0f0; animation: rot 1.6s ease-in-out infinite alternate; }
+@keyframes rot { from { transform: rotate(0deg); } to { transform: rotate(90deg); } }
+body.rotate-on #rotate { display: flex; }
+
+/* ===== تحسينات اللمسات ===== */
+body.touch-on .title-controls { display: none; }
+body.touch-on .mini-btn { display: block; }
+body:not(.touch-on) .mini-btn { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rotate-ico { animation: none; }
+  #banner, #soul-fill { transition: none; }
+}
