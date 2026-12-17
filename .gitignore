@@ -1,0 +1,6 @@
+# مخرجات الاختبارات والمعاينات المؤقتة
+tools/_shots/
+tools/_preview*.png
+__pycache__/
+*.pyc
+node_modules/

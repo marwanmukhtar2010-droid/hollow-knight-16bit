@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "هولو نايت — إصدار 16-بت: لعبة معجبين بأصول فنية وألحان أصلية تعمل على الهاتف والكمبيوتر من ملف dist/index.html واحد.",
-  "license": "SEE LICENSE IN README.md",
+  "license": "Apache-2.0",
   "scripts": {
     "art": "python tools/gen_art.py",
     "icons": "python tools/gen_icons.py",
