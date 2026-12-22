@@ -1,9 +1,10 @@
 // اختبار طرف-لطرف عبر CDP على متصفح Chromium بلا واجهة (Edge/Chrome)
-// الاستخدام:  node tools/e2e.mjs smoke|deep|touch|http  [--http]
+// الاستخدام:  node tools/e2e.mjs smoke|deep|touch|http  [--http] [--url <url>]
 //   smoke  : فحص أساسي (عنوان → بدء → حركة → قتال → مقعد → بوابة → إعدادات → متابعة) — يعمل من file://
 //   deep   : فحص معمّق (صوت، أعداء، نطّ، أشواك، ضرر، موت/عودة، تصدير/استيراد)
 //   touch  : محاكاة هاتف (لمس متعدد، عصا افتراضية، أزرار، تدوير الشاشة)
 //   http   : يُشغّل مع --http لفحص PWA (manifest، عامل الخدمة، العمل دون اتصال)
+//   --url  : يفحص عنوانًا مباشرًا بدل الخادم المحلي (مثل نسخة GitHub Pages المنشورة)
 import { spawn } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import fs from "node:fs";
@@ -145,6 +146,8 @@ class Browser {
 /* ======================= السيناريو ======================= */
 const mode = process.argv[2] || "smoke";
 const useHttp = process.argv.includes("--http");
+const urlArgIdx = process.argv.indexOf("--url");
+const customUrl = urlArgIdx >= 0 ? process.argv[urlArgIdx + 1] : null;
 let server = null;
 let baseUrl = pathToFileURL(path.join(ROOT, "dist", "index.html")).href;
 
@@ -163,6 +166,7 @@ if (useHttp) {
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
   baseUrl = `http://127.0.0.1:${server.address().port}/index.html`;
 }
+if (customUrl) baseUrl = customUrl;
 
 const b = new Browser();
 await b.launch({ port: 9300 + Math.floor(Math.random() * 400) });
