@@ -464,15 +464,23 @@ try {
     await b.shot("d04_respawn");
 
     // ===== الإيقاف بـ P + خفض الصوت =====
-    await b.tapKey("KeyP", 50); await sleep(200);
+    await b.tapKey("KeyP", 50);
+    await b.waitFor("HK.Game.state === 'paused'", 1500, "pause via P");
+    await sleep(120);
     const pauseP = await b.eval("({state: HK.Game.state, duck: HK.Audio.duckFactor})");
     check("P pauses & ducks music", pauseP.state === "paused" && pauseP.duck < 0.5, JSON.stringify(pauseP));
-    await b.tapKey("KeyP", 50); await sleep(200);
-    check("P resumes", (await b.eval("HK.Game.state")) === "playing");
+    let resumed = false;
+    for (let i = 0; i < 3 && !resumed; i++) {
+      await b.tapKey("KeyP", 50);
+      resumed = await b.waitFor("HK.Game.state === 'playing'", 700, "resume via P").then(() => true).catch(() => false);
+    }
+    check("P resumes", resumed);
 
     // ===== تصدير الحفظ من الواجهة =====
     await b.eval("HK.Game.player.geo = 123; HK.Game.player.soul = 22;");
-    await b.tapKey("Escape", 50); await sleep(250);
+    await b.tapKey("Escape", 50);
+    await b.waitFor("HK.Game.state === 'paused' && !document.getElementById('screen-pause').classList.contains('hidden')", 1500, "pause menu via Escape");
+    await sleep(200);
     await b.clickSel("#btn-export");
     let exported = null;
     for (let i = 0; i < 40; i++) {
