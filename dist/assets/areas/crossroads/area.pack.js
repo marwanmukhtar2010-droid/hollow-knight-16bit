@@ -26,6 +26,8 @@ window.__PACK__("area.crossroads", {
     "fill": 1,
     "platform": 2,
     "spikes": 3,
+    "breakable": 4,
+    "acid": 5,
     "platformH": 4,
     "spikeInset": [
       2,
@@ -179,12 +181,23 @@ window.__PACK__("area.crossroads", {
         "from_lower": {
           "col": 24,
           "row": 17
+        },
+        "station": {
+          "col": 20,
+          "row": 17
         }
       },
       "bench": {
         "col": 10,
         "row": 17
       },
+      "stations": [
+        {
+          "id": "cross",
+          "col": 20,
+          "row": 17
+        }
+      ],
       "lamps": [
         {
           "col": 6,
@@ -354,6 +367,10 @@ window.__PACK__("area.crossroads", {
         "from_green": {
           "col": 42,
           "row": 15
+        },
+        "from_fungal": {
+          "col": 42,
+          "row": 15
         }
       },
       "bench": {
@@ -441,6 +458,16 @@ window.__PACK__("area.crossroads", {
             "area": "area.crossroads",
             "room": "false_arena",
             "spawn": "default"
+          }
+        },
+        {
+          "col": 46,
+          "row": 15,
+          "label": "إلى قفار الفطريات",
+          "to": {
+            "area": "area.fungal",
+            "room": "entry",
+            "spawn": "from_cross"
           }
         }
       ],
@@ -550,6 +577,16 @@ window.__PACK__("area.crossroads", {
             "area": "area.crossroads",
             "room": "hub",
             "spawn": "from_west"
+          }
+        },
+        {
+          "col": 42,
+          "row": 15,
+          "label": "إلى وادي الضباب",
+          "to": {
+            "area": "area.fogcanyon",
+            "room": "entry",
+            "spawn": "from_cross"
           }
         }
       ],

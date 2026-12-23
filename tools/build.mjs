@@ -26,6 +26,10 @@ const PACKS = {
   "area.dirtmouth": "assets/areas/dirtmouth/area.pack.js",
   "area.crossroads": "assets/areas/crossroads/area.pack.js",
   "area.greenpath": "assets/areas/greenpath/area.pack.js",
+  "area.fungal": "assets/areas/fungal/area.pack.js",
+  "area.fogcanyon": "assets/areas/fogcanyon/area.pack.js",
+  "area.city": "assets/areas/city/area.pack.js",
+  "area.crystal": "assets/areas/crystal/area.pack.js",
 };
 for (const [id, rel] of Object.entries(PACKS)) {
   if (!exists(path.join(DIST, rel))) fail(`missing pack "${id}" at dist/${rel} — run: node tools/gen_packs.mjs`);

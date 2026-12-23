@@ -26,6 +26,8 @@ window.__PACK__("area.dirtmouth", {
     "fill": 1,
     "platform": 2,
     "spikes": 3,
+    "breakable": 4,
+    "acid": 5,
     "platformH": 4,
     "spikeInset": [
       2,
@@ -95,12 +97,23 @@ window.__PACK__("area.dirtmouth", {
         "from_cliff": {
           "col": 28,
           "row": 13
+        },
+        "station": {
+          "col": 20,
+          "row": 13
         }
       },
       "bench": {
         "col": 8,
         "row": 13
       },
+      "stations": [
+        {
+          "id": "dirt",
+          "col": 20,
+          "row": 13
+        }
+      ],
       "lamps": [
         {
           "col": 5,
@@ -236,6 +249,16 @@ window.__PACK__("area.dirtmouth", {
               "desc": "يرفع ضرر المسمار من 5 إلى 8.",
               "action": {
                 "type": "nail"
+              }
+            },
+            {
+              "id": "buy_glory",
+              "label": "تميمة: مجد سيد المسمار",
+              "price": 150,
+              "desc": "«مجد سيد المسمار» — شحن الضربة العظمى أسرع.",
+              "action": {
+                "type": "charm",
+                "charm": "nailmasters_glory"
               }
             }
           ]

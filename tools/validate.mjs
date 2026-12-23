@@ -14,6 +14,10 @@ const PACK_FILES = {
   "area.dirtmouth": "assets/areas/dirtmouth/area.pack.js",
   "area.crossroads": "assets/areas/crossroads/area.pack.js",
   "area.greenpath": "assets/areas/greenpath/area.pack.js",
+  "area.fungal": "assets/areas/fungal/area.pack.js",
+  "area.fogcanyon": "assets/areas/fogcanyon/area.pack.js",
+  "area.city": "assets/areas/city/area.pack.js",
+  "area.crystal": "assets/areas/crystal/area.pack.js",
 };
 
 const errors = [];
@@ -40,7 +44,7 @@ if (errors.length) { console.error(errors.join("\n")); process.exit(1); }
 const core = packs.core;
 const enemyTypes = new Set(Object.keys(core.enemies || {}));
 const charmIds = Object.keys(core.charms || {});
-if (charmIds.length !== 10) fail(`expected 10 charms (phase 2), got ${charmIds.length}`);
+if (charmIds.length !== 22) fail(`expected 22 charms (phase 3), got ${charmIds.length}`);
 for (const [id, c] of Object.entries(core.charms || {})) {
   if (!c.name || !c.desc) fail(`charm ${id} missing name/desc`);
   if (!(c.slots >= 1 && c.slots <= 4)) fail(`charm ${id} bad slots ${c.slots}`);
@@ -48,7 +52,8 @@ for (const [id, c] of Object.entries(core.charms || {})) {
 
 // الزعماء: العدد الكلي في كل الحزم
 let bossCount = 0;
-const bossPatterns = new Set(["false_knight", "gruz", "mawlek", "vengefly", "hornet", "charger"]);
+const bossPatterns = new Set(["false_knight", "gruz", "mawlek", "vengefly", "hornet", "charger",
+  "mantis", "uumuu", "soul_master", "soul_warrior", "watcher", "collector", "crystal"]);
 const allBossIds = new Set();
 for (const [pid, pack] of Object.entries(packs)) {
   for (const [bid, b] of Object.entries(pack.bosses || {})) {
@@ -60,7 +65,7 @@ for (const [pid, pack] of Object.entries(packs)) {
     if (!b.draw || !b.draw.image) fail(`boss ${bid}: missing draw`);
   }
 }
-if (bossCount !== 6) fail(`expected 6 bosses (phase 2), got ${bossCount}`);
+if (bossCount !== 14) fail(`expected 14 bosses (phase 3), got ${bossCount}`);
 
 // الغرف والخرائط والمراجع
 const roomGraph = new Map(); // "area/room" -> Set(targets)
@@ -87,6 +92,9 @@ for (const [pid, pack] of Object.entries(packs)) {
       if (!enemyTypes.has(e.type)) fail(`${key}: unknown enemy type ${e.type}`);
     }
     if (room.boss && !(pack.bosses && pack.bosses[room.boss])) fail(`${key}: boss ${room.boss} not defined in pack`);
+    for (const bid of room.bossIds || []) {
+      if (!(pack.bosses && pack.bosses[bid])) fail(`${key}: bossIds entry ${bid} not defined in pack`);
+    }
     for (const g of room.gates || []) {
       const to = g.to || {};
       const tpack = packs[to.area];

@@ -26,6 +26,8 @@ window.__PACK__("area.test", {
     "fill": 1,
     "platform": 2,
     "spikes": 3,
+    "breakable": 4,
+    "acid": 5,
     "platformH": 4,
     "spikeInset": [
       2,
