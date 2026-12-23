@@ -23,6 +23,8 @@ function fail(msg) {
 const PACKS = {
   core: "assets/packs/core.pack.js",
   "area.test": "assets/areas/test/area.pack.js",
+  "area.dirtmouth": "assets/areas/dirtmouth/area.pack.js",
+  "area.crossroads": "assets/areas/crossroads/area.pack.js",
   "area.greenpath": "assets/areas/greenpath/area.pack.js",
 };
 for (const [id, rel] of Object.entries(PACKS)) {
