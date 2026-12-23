@@ -35,6 +35,10 @@
         <svg class="ico-geo" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 0.6 11.4 6 6 11.4 0.6 6Z" fill="#ffd58a"/><path d="M6 2.6 9.4 6 6 9.4 2.6 6Z" fill="#fff3cf"/></svg>
       </div>
       <button id="btn-touch-pause" class="mini-btn" aria-label="إيقاف مؤقت">Ⅱ</button>
+      <div id="bossbar" class="hidden">
+        <div id="boss-name"></div>
+        <div id="boss-fillwrap"><div id="boss-fill"></div></div>
+      </div>
     </div>
 
     <div id="fps" class="hidden"></div>
@@ -101,6 +105,8 @@
         <h2>إيقاف مؤقت</h2>
         <div class="menu">
           <button class="btn primary" id="btn-resume">متابعة اللعب</button>
+          <button class="btn" id="btn-charms">التمائم</button>
+          <button class="btn" id="btn-mapopen">الخريطة</button>
           <button class="btn" id="btn-save-now">حفظ الحالة</button>
           <button class="btn" id="btn-pause-settings">الإعدادات</button>
           <button class="btn" id="btn-export">تصدير الحفظ</button>
@@ -142,6 +148,39 @@
         </div>
         <div class="menu"><button class="btn primary" id="btn-settings-close">رجوع</button></div>
         <div class="settings-note">كل الأصول الفنية والألحان في هذه اللعبة أصلية ومولّدة خصيصًا لهذا العمل المعجب غير التجاري.</div>
+      </div>
+    </div>
+
+    <!-- شاشة المتجر -->
+    <div id="screen-shop" class="screen dim hidden">
+      <div class="panel">
+        <h2 id="shop-name">متجر</h2>
+        <div id="shop-line" class="shop-line"></div>
+        <div id="shop-geo" class="shop-geo"></div>
+        <div id="shop-items"></div>
+        <div id="shop-hint" class="shop-hint"></div>
+        <div class="menu"><button class="btn primary" id="btn-shop-close">إغلاق</button></div>
+      </div>
+    </div>
+
+    <!-- شاشة التمائم -->
+    <div id="screen-charms" class="screen dim hidden">
+      <div class="panel wide">
+        <h2>التمائم</h2>
+        <div id="charms-slots" class="charms-slots"></div>
+        <div id="charms-grid"></div>
+        <div id="charm-info" class="charm-info"></div>
+        <div class="menu"><button class="btn primary" id="btn-charms-close">رجوع</button></div>
+      </div>
+    </div>
+
+    <!-- شاشة الخريطة -->
+    <div id="screen-map" class="screen dim hidden">
+      <div class="panel wide">
+        <h2 id="map-title">الخريطة</h2>
+        <div id="map-content"></div>
+        <div id="map-hint" class="map-hint"></div>
+        <div class="menu"><button class="btn primary" id="btn-map-close">رجوع</button></div>
       </div>
     </div>
 

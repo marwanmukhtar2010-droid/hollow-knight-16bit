@@ -185,6 +185,54 @@ button { font-family: inherit; color: inherit; }
 #offline-status { font-size: 0.9em; color: #9fe6f2; opacity: 0.9; }
 .settings-note { margin-top: 0.6em; font-size: 0.42em; color: #6b8199; text-align: center; line-height: 1.8; }
 
+/* ===== شريط الزعيم ===== */
+#bossbar {
+  position: absolute; left: 50%; top: 0.7em; transform: translateX(-50%);
+  width: 52%; max-width: 19em; text-align: center; pointer-events: none;
+}
+#boss-name { font-size: 0.62em; font-weight: 700; color: #f4f1e8; text-shadow: 0 0.08em 0.3em #000; margin-bottom: 0.22em; }
+#boss-fillwrap { height: 0.42em; border: 0.07em solid #cfe3f2; border-radius: 0.2em; background: rgba(4,8,14,0.8); overflow: hidden; }
+#boss-fill { height: 100%; width: 100%; background: linear-gradient(180deg, #ffb454, #c65a3a); transition: width 0.18s linear; }
+
+/* ===== المتجر ===== */
+.shop-line { font-size: 0.54em; color: #b9d6a0; line-height: 1.8; text-align: center; margin-bottom: 0.4em; }
+.shop-geo { font-size: 0.56em; color: #ffe2a8; font-weight: 700; text-align: center; margin-bottom: 0.5em; }
+.shop-item { display: flex; align-items: center; justify-content: space-between; gap: 0.7em; padding: 0.5em 0.2em; border-bottom: 0.05em dashed rgba(127,224,240,0.16); }
+.shop-label { font-size: 0.58em; font-weight: 700; color: #eef6fb; }
+.shop-desc { font-size: 0.48em; color: #9fb4c8; line-height: 1.7; margin-top: 0.15em; }
+.shop-hint { font-size: 0.44em; color: #7f97ae; text-align: center; margin-top: 0.5em; }
+
+/* ===== التمائم ===== */
+.panel.wide { max-width: 32em; }
+.charms-slots { font-size: 0.56em; color: #ffe2a8; font-weight: 700; text-align: center; margin-bottom: 0.55em; }
+#charms-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35em; }
+.charm-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 0.18em;
+  padding: 0.55em 0.3em; border: 0.07em solid #48627f; border-radius: 0.2em;
+  background: linear-gradient(180deg, #16263c, #0d1726); color: #dbe9f5; cursor: pointer; touch-action: manipulation;
+}
+.charm-btn.on { border-color: #ffd58a; background: linear-gradient(180deg, #4d3d17, #2a2110); box-shadow: 0 0 0.5em rgba(255,213,138,0.35); }
+.charm-btn.locked { opacity: 0.55; }
+.charm-ico { width: 1.6em; height: 1.6em; background-image: url('assets/core/charms.png'); background-size: 16em 1.6em; background-repeat: no-repeat; image-rendering: pixelated; }
+.charm-name { font-size: 0.46em; font-weight: 700; text-align: center; line-height: 1.5; }
+.charm-slots { font-size: 0.4em; color: #7fe0f0; letter-spacing: 0.1em; }
+.charm-info { margin-top: 0.6em; font-size: 0.52em; line-height: 1.9; color: #c8d8e8; text-align: center; min-height: 2.4em; }
+
+/* ===== الخريطة ===== */
+.map-section { margin-bottom: 0.8em; }
+.map-section h3 { margin: 0 0 0.35em; font-size: 0.62em; color: #9fe6f2; }
+.map-grid { display: grid; gap: 0.25em; }
+.map-cell {
+  border: 0.06em solid #35506d; border-radius: 0.15em; padding: 0.4em 0.3em;
+  font-size: 0.42em; line-height: 1.6; text-align: center; color: #dbe9f5;
+  background: rgba(13, 24, 38, 0.9); min-height: 2.2em; display: flex; align-items: center; justify-content: center;
+}
+.map-cell.seen { background: rgba(24, 48, 70, 0.95); }
+.map-cell.fog { background: rgba(8, 13, 20, 0.75); color: #7f97ae; border-style: dashed; }
+.map-cell.current { border-color: #ffd58a; color: #ffe9bd; box-shadow: 0 0 0.45em rgba(255,213,138,0.45); }
+.map-cell.empty { border-color: transparent; background: transparent; }
+.map-hint { font-size: 0.46em; color: #7f97ae; text-align: center; margin-top: 0.4em; line-height: 1.8; }
+
 /* ===== التحميل ===== */
 #loading { z-index: 70; background: rgba(2, 5, 11, 0.9); }
 .load-box { width: 58%; max-width: 20em; font-size: 0.62em; text-align: center; }

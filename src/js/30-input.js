@@ -9,6 +9,7 @@
     Space: "jump", KeyZ: "jump", KeyJ: "attack", KeyX: "attack",
     KeyK: "dash", KeyC: "dash", ShiftLeft: "dash", ShiftRight: "dash",
     KeyL: "cast", KeyV: "cast", KeyF: "cast", KeyE: "interact", Enter: "interact",
+    KeyM: "map", Tab: "map",
   };
 
   const I = (HK.Input = {

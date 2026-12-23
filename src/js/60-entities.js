@@ -12,7 +12,9 @@
       this.jumpV = 420; this.gravity = 1400; this.maxFall = 760;
       this.dashSpeed = 430; this.dashDur = 0.17; this.dashCdMax = 0.48; this.pogoV = 330;
       this.masks = 5; this.maxMasks = 5; this.soul = 0; this.maxSoul = 99; this.geo = 0;
-      this.unlocked = { dash: true, spell: true };
+      this.nailLevel = 1;
+      this.mods = (HK.Charms && HK.Charms.defaultMods) ? HK.Charms.defaultMods() : {};
+      this.unlocked = { dash: true, spell: true, wallJump: false, superDash: false, doubleJump: false, dreamNail: false, shadeCloak: false };
       this.anim = "idle"; this.animTime = 0;
       this.safeTimer = 0; this.lastSafe = { x: 0, y: 0 };
       this.deathTimer = 0; this.hitstop = 0;
@@ -66,8 +68,10 @@
       if (I.pressed.has("jump")) this.jumpBuf = 0.13;
 
       // ---------- التعويذة / التركيز ----------
+      const spellCost = (this.mods && this.mods.spellCost) || 33;
+      const focusNeed0 = (this.mods && this.mods.focusTime) || 1.0;
       if (I.pressed.has("cast") && this.spellCd <= 0 && this.hurtTimer <= 0) {
-        this.casting = { phase: "pending", t: 0, need: 1.0 };
+        this.casting = { phase: "pending", t: 0, need: focusNeed0 };
         this.dashTimer = 0;
       }
       let focusing = false;
@@ -80,9 +84,9 @@
           } else if (c.t < 0.22) {
             if (!I.held.has("cast")) this.castSpell(dir);
           } else {
-            const canFocus = this.onGround && this.soul >= 33 && this.masks < this.maxMasks && dir === 0 && this.vy >= -1 && I.held.has("cast");
+            const canFocus = this.onGround && this.soul >= spellCost && this.masks < this.maxMasks && dir === 0 && this.vy >= -1 && I.held.has("cast");
             if (canFocus) {
-              c.phase = "focus"; c.t = 0; c.need = 1.0;
+              c.phase = "focus"; c.t = 0; c.need = focusNeed0;
               this.focusing = true; this.vx = 0;
               this.attackTimer = 0; this.slashTimer = 0;
               HK.Audio.sfx("focusStart");
@@ -93,7 +97,7 @@
         }
         if (this.casting && this.casting.phase === "focus") {
           const cf = this.casting;
-          const cancel = !this.onGround || dir !== 0 || this.soul < 33 || this.masks >= this.maxMasks ||
+          const cancel = !this.onGround || dir !== 0 || this.soul < spellCost || this.masks >= this.maxMasks ||
             this.hurtTimer > 0 || this.jumpBuf > 0 || I.pressed.has("dash") || I.pressed.has("attack") || !I.held.has("cast");
           if (cancel) {
             this.casting = null; this.focusing = false; HK.Audio.sfx("focusBreak");
@@ -101,11 +105,11 @@
             focusing = true;
             cf.t += dt;
             if (cf.t >= cf.need) {
-              this.soul -= 33; this.masks = Math.min(this.maxMasks, this.masks + 1);
-              this.healPulse = 0.5; cf.t = 0; cf.need = 0.85;
+              this.soul -= spellCost; this.masks = Math.min(this.maxMasks, this.masks + 1);
+              this.healPulse = 0.5; cf.t = 0; cf.need = focusNeed0 * 0.85;
               HK.Audio.sfx("heal"); HK.Gfx.addShake(1.4);
               HK.Gfx.burst(this.cx, this.cy, 16, { colors: ["#bff4ff", "#6fd6ea", "#ffffff"], speedMin: 10, speedMax: 60, life: 0.5, size: 2, gravity: -50, add: true });
-              if (this.soul < 33 || this.masks >= this.maxMasks) { this.casting = null; }
+              if (this.soul < spellCost || this.masks >= this.maxMasks) { this.casting = null; }
             }
           }
         }
@@ -126,7 +130,7 @@
       } else if (control) {
         if (dir !== 0) this.facing = dir;
         const acc = this.onGround ? this.accel : this.airAccel;
-        this.vx = U.approach(this.vx, dir * this.baseSpeed, acc * dt);
+        this.vx = U.approach(this.vx, dir * this.baseSpeed * ((this.mods && this.mods.runMult) || 1), acc * dt);
 
         if (this.jumpBuf > 0 && (this.onGround || this.coyote > 0)) {
           if (down && this.onPlatform && this.onGround) {
@@ -144,7 +148,7 @@
 
         if (I.pressed.has("dash") && this.dashCd <= 0 && (this.onGround || this.airDash) && this.unlocked.dash) {
           this.dashDir = dir !== 0 ? dir : this.facing; this.facing = this.dashDir;
-          this.dashTimer = this.dashDur; this.dashCd = this.dashCdMax; this.vy = 0; this.dropTimer = 0;
+          this.dashTimer = this.dashDur; this.dashCd = this.dashCdMax * ((this.mods && this.mods.dashCdMult) || 1); this.vy = 0; this.dropTimer = 0;
           this.vx = this.dashDir * this.dashSpeed;
           if (!this.onGround) this.airDash = false;
           this.ghostTimer = 0; this.attackTimer = 0; this.slashTimer = 0;
@@ -155,7 +159,7 @@
 
         if (I.pressed.has("attack") && this.attackCd <= 0) {
           this.attackDir = up ? "up" : (down ? "down" : "side");
-          this.attackTimer = 0.14; this.attackCd = 0.33; this.attackId++; this.attackHits.clear();
+          this.attackTimer = 0.14; this.attackCd = 0.33 * ((this.mods && this.mods.attackCdMult) || 1); this.attackId++; this.attackHits.clear();
           this.slashDir = this.attackDir; this.slashTimer = 0.16; this.slashDur = 0.16;
           HK.Audio.sfx("slash");
         }
@@ -215,11 +219,13 @@
     }
 
     attackBox() {
+      const mult = (this.mods && this.mods.rangeMult) || 1;
       if (this.attackDir === "up") return { x: this.x - 5, y: this.y - 34, w: this.w + 10, h: 36 };
       if (this.attackDir === "down") return { x: this.x - 5, y: this.y + this.h - 2, w: this.w + 10, h: 36 };
+      const w = Math.round(38 * mult);
       return this.facing > 0
-        ? { x: this.x + this.w - 3, y: this.y - 4, w: 38, h: 30 }
-        : { x: this.x - 35, y: this.y - 4, w: 38, h: 30 };
+        ? { x: this.x + this.w - 3, y: this.y - 4, w, h: 30 }
+        : { x: this.x - w + 3, y: this.y - 4, w, h: 30 };
     }
 
     resolveAttack() {
@@ -229,8 +235,10 @@
         if (!U.aabb(box, e.rect())) continue;
         this.attackHits.add(e);
         const hx = e.x + e.w / 2, hy = e.y + e.h / 2;
-        e.takeDamage(5, this.facing, this);
-        this.gainSoul(11);
+        let dmg = (this.mods && this.mods.nailDamage) || 5;
+        if (this.mods && this.mods.fury && this.masks <= 1) dmg = Math.round(dmg * 1.5);
+        e.takeDamage(dmg, this.facing, this);
+        this.gainSoul((this.mods && this.mods.soulGain) || 11);
         this.game.hitstop = Math.max(this.game.hitstop, 0.045);
         HK.Gfx.addShake(this.attackDir === "down" ? 4.5 : 3);
         HK.Audio.sfx("slashHit");
@@ -255,27 +263,32 @@
 
     castSpell(dir) {
       this.casting = null; this.focusing = false;
-      if (this.soul < 33) { HK.Audio.sfx("castFail"); return; }
-      this.soul -= 33; this.spellCd = 0.38; this.castAnim = 0.26;
+      const cost = (this.mods && this.mods.spellCost) || 33;
+      if (this.soul < cost) { HK.Audio.sfx("castFail"); return; }
+      this.soul -= cost; this.spellCd = 0.38; this.castAnim = 0.26;
       this.attackTimer = 0; this.slashTimer = 0;
       if (dir !== 0) this.facing = dir;
       const sx = this.cx + this.facing * 14, sy = this.cy - 2;
-      this.game.projectiles.push(new HK.Projectile(this.game, sx, sy, this.facing, 15));
+      let dmg = (this.mods && this.mods.spellDamage) || 15;
+      if (this.mods && this.mods.fury && this.masks <= 1) dmg = Math.round(dmg * 1.5);
+      this.game.projectiles.push(new HK.Projectile(this.game, sx, sy, this.facing, dmg));
       HK.Audio.sfx("spell"); HK.Gfx.addShake(2.2);
       HK.Gfx.burst(sx, sy, 8, { colors: ["#bff4ff", "#6fd6ea", "#ffffff"], speedMin: 20, speedMax: 90, life: 0.25, size: 2, add: true });
     }
 
     takeDamage(amount, sourceX) {
       if (this.dead || this.invuln > 0) return;
-      this.masks -= amount; this.invuln = 1.35; this.hurtTimer = 0.26;
+      this.masks -= amount; this.invuln = (this.mods && this.mods.invulnTime) || 1.35; this.hurtTimer = 0.26;
       this.casting = null; this.focusing = false; this.dashTimer = 0;
       this.attackTimer = 0; this.slashTimer = 0; this.dropTimer = 0;
-      this.vx = (this.cx < sourceX ? -1 : 1) * 190; this.vy = -230;
+      const kb = (this.mods && this.mods.knockbackMult) || 1;
+      this.vx = (this.cx < sourceX ? -1 : 1) * 190 * kb; this.vy = -230;
       this.onGround = false; this.onPlatform = false;
       this.game.hitstop = Math.max(this.game.hitstop, 0.06); this.game.flash = 0.2;
       HK.Gfx.addShake(6.5); HK.Audio.sfx("hurt");
       HK.Gfx.burst(this.cx, this.cy, 12, { colors: ["#ff8a8a", "#ffffff", "#cfe3f2"], speedMin: 30, speedMax: 140, life: 0.35, size: 2 });
       if (this.masks <= 0) { this.masks = 0; this.die(); }
+      else if (HK.Charms && HK.Charms.onHurt) HK.Charms.onHurt(this);
     }
 
     die() {
@@ -306,6 +319,7 @@
       this.dir = U.chance(0.5) ? -1 : 1;
       this.home = { x, y }; this.phase = U.rand(0, 6.28);
       this.t = U.rand(0, 5); this.hitFlash = 0; this.respawnTimer = 0; this.onGround = false;
+      this.kindT = U.rand(0.5, 2); this.shootT = U.rand(1, 2.4);
     }
     rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
 
@@ -320,6 +334,44 @@
       this.t += dt;
       if (this.hitFlash > 0) this.hitFlash -= dt;
       const d = this.def, room = this.game.room;
+      const kind = d.kind || (d.gravity ? "walker" : "flyer");
+      if (kind === "spitter") {
+        this.vx = 0;
+        this.vy = Math.min(this.vy + 1200 * dt, 600);
+        this.dropThrough = false;
+        P.move(this, room, dt);
+        this.shootT -= dt;
+        const p = this.game.player;
+        if (p && !p.dead && this.shootT <= 0) {
+          const dx = p.cx - (this.x + this.w / 2), dy = p.cy - (this.y + this.h / 2);
+          const dist = Math.hypot(dx, dy);
+          if (dist < 250 && Math.abs(dy) < 90) {
+            const dir = dx >= 0 ? 1 : -1;
+            this.dir = dir;
+            const vx = dir * 150, vy = U.clamp(dy * 1.4 - 110, -260, -60);
+            this.game.eprojectiles.push(new HK.EnemyProjectile(this.game, this.x + this.w / 2 + dir * 10, this.y + 4, vx, vy, 1, "#a7d98a"));
+            HK.Audio.sfx("spit");
+            this.shootT = 2.4;
+          } else this.shootT = 0.5;
+        }
+        return;
+      }
+      if (kind === "hopper") {
+        this.kindT -= dt;
+        const p = this.game.player;
+        if (p && !p.dead && Math.abs(p.cx - this.x) < 170) this.dir = p.cx > this.x ? 1 : -1;
+        if (this.onGround && this.kindT <= 0) {
+          this.vy = -400; this.vx = this.dir * 130; this.kindT = U.rand(0.8, 1.7);
+          HK.Gfx.burst(this.x + this.w / 2, this.bottom || this.y + this.h, 4, { colors: ["#8ea3b8"], speedMin: 10, speedMax: 40, life: 0.25, size: 1 });
+        }
+        if (!this.onGround) this.vx = this.dir * 130;
+        else if (this.kindT > 0.25) this.vx = 0;
+        this.vy = Math.min(this.vy + 1200 * dt, 620);
+        this.dropThrough = false;
+        P.move(this, room, dt);
+        if (this.hitWall) this.dir *= -1;
+        return;
+      }
       if (d.gravity) {
         if (this.onGround) {
           const aheadX = this.dir > 0 ? this.x + this.w + 1 : this.x - 2;
@@ -348,6 +400,7 @@
 
     die(dir) {
       this.alive = false; this.hp = 0; this.vx = 0; this.vy = 0;
+      if (this.game.stats) this.game.stats.kills = (this.game.stats.kills || 0) + 1;
       HK.Audio.sfx("enemyDie");
       HK.Gfx.burst(this.x + this.w / 2, this.y + this.h / 2, 14, { colors: ["#d7e0ea", "#8293a8", "#ffb454", "#ffffff"], speedMin: 30, speedMax: 150, life: 0.45, size: 2, gravity: 160 });
       const n = this.def.geo || 2;
@@ -419,9 +472,10 @@
       const p = this.game.player; if (!p) return;
       const cx = this.x + 3, cy = this.y + 3;
       const dx = p.cx - cx, dy = p.cy - 8 - cy, dist = Math.hypot(dx, dy);
-      if (dist < 64 && !p.dead) this.magnet = true; else if (dist > 140) this.magnet = false;
+      const magnetR = (p.mods && p.mods.magnetRadius) || 64;
+      if (dist < magnetR && !p.dead) this.magnet = true; else if (dist > Math.max(140, magnetR + 60)) this.magnet = false;
       if (this.magnet) {
-        const sp = 290;
+        const sp = magnetR > 200 ? 420 : 290;
         this.x += (dx / (dist || 1)) * sp * dt; this.y += (dy / (dist || 1)) * sp * dt;
         if (dist < 11) this.collect();
         return;
@@ -441,9 +495,42 @@
     }
     collect() {
       if (this.collected) return;
-      this.collected = true; this.game.player.geo += this.value;
+      this.collected = true;
+      const mult = (this.game.player.mods && this.game.player.mods.geoMult) || 1;
+      this.game.player.geo += Math.max(1, Math.round(this.value * mult));
       HK.Audio.sfx("geo");
       HK.Gfx.burst(this.x + 3, this.y + 3, 4, { colors: ["#ffd58a", "#fff3cf"], speedMin: 10, speedMax: 40, life: 0.25, size: 1, add: true });
+    }
+  };
+
+  /* ======================= مقذوفات الأعداء ======================= */
+  HK.EnemyProjectile = class EnemyProjectile {
+    constructor(game, x, y, vx, vy, damage, color) {
+      this.game = game; this.w = 8; this.h = 8;
+      this.x = x - this.w / 2; this.y = y - this.h / 2;
+      this.vx = vx; this.vy = vy; this.damage = damage || 1;
+      this.color = color || "#a7d98a";
+      this.life = 4; this.dead = false; this.t = 0; this.gravity = 420;
+    }
+    rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
+    update(dt) {
+      if (this.dead) return;
+      this.t += dt; this.life -= dt;
+      if (this.life <= 0) { this.dead = true; return; }
+      this.vy += this.gravity * dt;
+      this.x += this.vx * dt; this.y += this.vy * dt;
+      const tx = Math.floor((this.x + this.w / 2) / T), ty = Math.floor((this.y + this.h / 2) / T);
+      const code = P.tileCode(this.game.room, tx, ty);
+      if (code === 1 || code === 2) {
+        this.dead = true;
+        HK.Gfx.burst(this.x + 4, this.y + 4, 6, { colors: [this.color, "#ffffff"], speedMin: 20, speedMax: 80, life: 0.25, size: 2 });
+        return;
+      }
+      const p = this.game.player;
+      if (p && !p.dead && p.invuln <= 0 && U.aabb(this.rect(), p.rect())) {
+        this.dead = true;
+        p.takeDamage(this.damage, this.x + 4);
+      }
     }
   };
 })();

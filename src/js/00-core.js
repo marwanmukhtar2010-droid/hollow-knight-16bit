@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const HK = (window.HK = window.HK || {});
-  HK.VERSION = "0.1.0";
+  HK.VERSION = "0.2.0";
   HK.W = 480; HK.H = 270; HK.T = 16;
 
   HK.U = {
@@ -23,6 +23,13 @@
   };
 
   HK.$ = function (id) { return document.getElementById(id); };
+  // أعلام العالم (تُحفَظ في حفظ اللاعب)
+  HK.Flags = {
+    get(k, dflt) { const g = HK.Game; return g && g.flags && g.flags[k] !== undefined ? g.flags[k] : dflt; },
+    set(k, v) { if (HK.Game) { HK.Game.flags = HK.Game.flags || {}; HK.Game.flags[k] = v; } },
+    has(k) { return !!(HK.Game && HK.Game.flags && HK.Game.flags[k]); },
+  };
+
   HK.Bus = {
     _h: {},
     on(ev, fn) { (this._h[ev] = this._h[ev] || []).push(fn); },

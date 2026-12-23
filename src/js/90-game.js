@@ -9,9 +9,14 @@
   const G = (HK.Game = {
     state: "boot",
     room: null, roomId: null, area: null, areaPack: null, areaId: null,
-    player: null, enemies: [], pickups: [], projectiles: [],
+    player: null, enemies: [], pickups: [], projectiles: [], eprojectiles: [],
+    // تقدّم اللاعب (يُحفَظ)
+    flags: {}, charmOwned: [], charmEquipped: [], nailLevel: 1, notches: 3,
+    vesselFragments: 0, essence: 0, paleOre: 0,
+    stats: { deaths: 0, kills: 0, endings: [] },
+    bossActive: null, shopOpen: false, mapOpen: false,
     time: 0, playTime: 0, hitstop: 0, flash: 0,
-    dialogOpen: false,
+    dialogOpen: false, _dialogQueue: [],
     transitioning: false, fadeAlpha: 0, _fadeMid: null, _fadeStep: 0,
     busy: false,
     currentSpawn: "default",
@@ -112,6 +117,8 @@
     },
 
     _padPause() {
+      if (this.shopOpen) { HK.NPC.closeShop(); return; }
+      if (this.mapOpen) { HK.MapScreen.close(); return; }
       if (this.state === "playing") {
         if (HK.UI.settingsOpen) HK.UI.closeSettings();
         else if (this.dialogOpen) this.closeDialog();
@@ -123,6 +130,9 @@
     },
 
     onEscape() {
+      if (this.shopOpen) { HK.NPC.closeShop(); return; }
+      if (this.mapOpen) { HK.MapScreen.close(); return; }
+      if (HK.UI.el["screen-charms"] && !HK.UI.el["screen-charms"].classList.contains("hidden")) { HK.UI.closeCharms(); return; }
       if (this.state === "playing") {
         if (HK.UI.settingsOpen) { HK.UI.closeSettings(); return; }
         if (this.dialogOpen) { this.closeDialog(); return; }
@@ -138,19 +148,26 @@
     /* ======================= خطوة الفيزياء ======================= */
     _update(dt) {
       if (this.transitioning) return;
+      if (this.shopOpen || this.mapOpen) return;
       if (this.hitstop > 0) { this.hitstop -= dt; return; }
       if (this.flash > 0) this.flash = Math.max(0, this.flash - dt);
       this.time += dt;
       const p = this.player;
       if (!p) return;
       if (p.dead) { p.update(dt); return; }
+      if (HK.Input.pressed.has("map")) { HK.MapScreen.open(); return; }
       this.playTime += dt;
       p.update(dt);
       for (const e of this.enemies) e.update(dt);
       for (const pk of this.pickups) pk.update(dt);
       for (const pj of this.projectiles) pj.update(dt);
+      for (const pj of this.eprojectiles) pj.update(dt);
       if (this.pickups.some((pk) => pk.collected)) this.pickups = this.pickups.filter((pk) => !pk.collected);
       if (this.projectiles.some((pj) => pj.dead)) this.projectiles = this.projectiles.filter((pj) => !pj.dead);
+      if (this.eprojectiles.some((pj) => pj.dead)) this.eprojectiles = this.eprojectiles.filter((pj) => !pj.dead);
+      if (this.bossActive && this.bossActive.alive) {
+        HK.UI.showBossBar(this.bossActive.def.name, this.bossActive.hp / this.bossActive.maxHp);
+      }
       if (!this.dialogOpen) this._updateInteract();
       HK.Gfx.updateCamera(dt, p.cx, p.cy, this.room, false);
     },
@@ -171,6 +188,12 @@
       for (const sg of room.def.signs || []) check("sign", sg.col, sg.row, sg, "قراءة اللافتة");
       if (room.def.bench) check("bench", room.def.bench.col, room.def.bench.row, room.def.bench, "الجلوس على المقعد (حفظ)", 32);
       for (const g of room.def.gates || []) check("gate", g.col, g.row, g, "المرور: " + g.label, 30);
+      for (const n of room.def.npcs || []) check("npc", n.col, n.row, n, "التحدث مع " + n.name, 32);
+      for (const pk of room.def.pickups || []) {
+        if (this.flags && this.flags["pickup_" + pk.id]) continue;
+        const lbl = pk.type === "grub" ? "تحرير اليرقة" : pk.type === "charm" ? "فتح الصندوق" : "أخذ الغنيمة";
+        check("pickup", pk.col, pk.row, pk, lbl, 30);
+      }
 
       this._interact = best;
       if (!best) { HK.UI.setPrompt(null); return; }
@@ -189,7 +212,52 @@
         this.sitBench();
       } else if (it.type === "gate") {
         this.useGate(it.payload);
+      } else if (it.type === "npc") {
+        HK.NPC.interact(it.payload);
+      } else if (it.type === "pickup") {
+        this.collectPickup(it.payload);
       }
+    },
+
+    collectPickup(pk) {
+      const p = this.player;
+      if (!p || p.dead || !pk) return;
+      this.flags = this.flags || {};
+      if (this.flags["pickup_" + pk.id]) return;
+      this.flags["pickup_" + pk.id] = true;
+      let msg = "";
+      if (pk.type === "grub") {
+        this.flags["grub_" + pk.id] = true;
+        msg = "حرّرت يرقة! أعدها إلى والد اليرقات في كهف اليرقات غرب مفترق الطرق.";
+        HK.Audio.sfx("grub");
+        HK.Gfx.burst(p.cx, p.cy - 10, 16, { colors: ["#ffe2a8", "#fffdf2", "#a9a37f"], speedMin: 30, speedMax: 110, life: 0.5, size: 2, add: true, gravity: -40 });
+      } else if (pk.type === "charm") {
+        const d = HK.Charms.def(pk.charm);
+        HK.Charms.give(this, pk.charm);
+        msg = "حصلت على تميمة «" + (d ? d.name : pk.charm) + "»! " + (d ? d.desc : "") + " جهّزها من قائمة الإيقاف ← التمائم.";
+        HK.Audio.sfx("charmGet");
+      } else if (pk.type === "mask_shard") {
+        p.maxMasks = Math.min(9, p.maxMasks + 1); p.masks = p.maxMasks;
+        msg = "شظية قناع! أقنعتك القصوى الآن " + p.maxMasks + ".";
+        HK.Audio.sfx("heal");
+      } else if (pk.type === "vessel") {
+        this.vesselFragments = (this.vesselFragments || 0) + 1;
+        p.maxSoul = 99 + this.vesselFragments * 33;
+        msg = "قطعة وعاء روح! روحك القصوى الآن " + p.maxSoul + ".";
+        HK.Audio.sfx("heal");
+      } else if (pk.type === "geo_cache") {
+        const amt = pk.amount || 50;
+        p.geo += amt;
+        msg = "وجدت " + amt + " جيو!";
+        HK.Audio.sfx("buy");
+      } else {
+        msg = "وجدت غنيمة!";
+      }
+      HK.Gfx.burst(p.cx, p.cy - 14, 18, { colors: ["#ffd58a", "#ffffff", "#9fe6f2"], speedMin: 30, speedMax: 130, life: 0.5, size: 2, add: true });
+      this.openDialog(msg);
+      this.persistSave();
+      HK.UI.setPrompt(null);
+      this._interact = null;
     },
 
     openDialog(text) {
@@ -198,17 +266,30 @@
       HK.Audio.sfx("uiClick");
     },
 
+    openDialogLines(first, rest) {
+      this._dialogQueue = Array.isArray(rest) ? rest.slice() : [];
+      this.openDialog(first);
+    },
+
     closeDialog() {
       if (!this.dialogOpen) return;
+      if (this._dialogQueue && this._dialogQueue.length) {
+        const next = this._dialogQueue.shift();
+        HK.UI.openDialog(next);
+        HK.Audio.sfx("uiMove");
+        return;
+      }
       this.dialogOpen = false;
       HK.UI.closeDialog();
       HK.Audio.sfx("uiMove");
+      this.refreshPrompt();
     },
 
     sitBench() {
       const p = this.player;
       if (!p) return;
       p.masks = p.maxMasks;
+      if (HK.Charms && HK.Charms.onBench) HK.Charms.onBench(p);
       p.healPulse = 0.5;
       p.invuln = Math.max(p.invuln, 0.7);
       this.benchCheckpoint = { area: this.areaId, room: this.roomId, spawn: "bench" };
@@ -226,6 +307,11 @@
       if (this.transitioning || this.busy) return;
       const to = gate.to;
       if (!to) return;
+      if (this.bossActive && this.bossActive.alive && this.room && this.room.def.bossLock !== false) {
+        HK.UI.toast("البوابة مغلقة... اهزم الحارس أولًا!", 2000);
+        HK.Audio.sfx("error");
+        return;
+      }
       HK.Audio.sfx("gate");
       this.startTransition(async () => {
         await this.enterRoom(to.area, to.room, to.spawn || "default", { invuln: 0.7 });
@@ -316,7 +402,30 @@
         else { x = ed.col * T + (T - def.w) / 2; y = ed.row * T + (T - def.h) / 2; }
         this.enemies.push(new HK.Enemy(this, ed.type, def, x, y));
       }
-      this.pickups = []; this.projectiles = [];
+      this.pickups = []; this.projectiles = []; this.eprojectiles = [];
+      this.bossActive = null;
+      HK.UI.hideBossBar();
+      this.flags = this.flags || {};
+      this.flags["visited_" + areaId + "/" + roomId] = true;
+
+      // زعيم الغرفة (إن لم يُهزَم بعد)
+      let bossToPresent = null;
+      const bossId = room.def.boss;
+      if (bossId && pack.bosses && pack.bosses[bossId] && !this.flags["boss_" + bossId]) {
+        const bdef = pack.bosses[bossId];
+        const gx = Math.floor(room.cols * 0.62), gy = room.rows - 1;
+        // سطح الأرضية: ابحث عن أعلى بلاطة صلبة في العمود
+        let groundRow = gy;
+        for (let ry = 0; ry < room.rows; ry++) {
+          if (room.tiles[ry * room.cols + gx] === 1) { groundRow = ry; break; }
+        }
+        const bx = gx * T, by = groundRow * T - bdef.h;
+        const boss = new HK.Boss(this, bossId, bdef, bx, by);
+        boss.locking = room.def.bossLock !== false;
+        this.enemies.push(boss);
+        if (boss.locking) this.bossActive = boss;
+        bossToPresent = boss;
+      }
 
       // اللاعب
       const sp = room.spawnPoint(spawnName || "default");
@@ -329,11 +438,19 @@
       const p = this.player;
       if (opts.stats) {
         const st = opts.stats;
-        p.maxMasks = U.clamp(parseInt(st.maxMasks, 10) || 5, 1, 5);
-        p.masks = U.clamp(parseInt(st.masks, 10) || p.maxMasks, 1, p.maxMasks);
-        p.soul = U.clamp(Number(st.soul) || 0, 0, p.maxSoul);
-        p.geo = Math.max(0, Math.floor(Number(st.geo) || 0));
+        const migrated = HK.Save.migrate(st);
+        this.applyProgress(migrated);
+        p.maxMasks = U.clamp(parseInt(migrated.maxMasks, 10) || 5, 1, 9);
+        p.masks = U.clamp(parseInt(migrated.masks, 10) || p.maxMasks, 1, p.maxMasks);
+        p.maxSoul = 99 + (this.vesselFragments || 0) * 33;
+        p.soul = U.clamp(Number(migrated.soul) || 0, 0, p.maxSoul);
+        p.geo = Math.max(0, Math.floor(Number(migrated.geo) || 0));
+      } else {
+        // تطبيق تقدّم الجلسة الحالي (تمائم/مسمار) عند الانتقالات العادية
+        p.maxSoul = 99 + (this.vesselFragments || 0) * 33;
+        p.soul = Math.min(p.soul, p.maxSoul);
       }
+      if (HK.Charms && HK.Charms.recompute) HK.Charms.recompute(p);
       if (opts.geo !== undefined) p.geo = opts.geo;
 
       // المؤثرات والكاميرا
@@ -343,9 +460,16 @@
 
       if (showedLoading) HK.UI.hideLoading();
 
-      HK.Audio.setMusic(pack.area.music);
+      if (bossToPresent) {
+        HK.Audio.setMusic("boss");
+        HK.Audio.sfx("bossRoar");
+        HK.UI.showBanner(bossToPresent.def.name, bossToPresent.locking ? "البوابات مغلقة حتى النهاية" : "", 2400);
+        if (bossToPresent.locking) HK.UI.showBossBar(bossToPresent.def.name, 1);
+      } else {
+        HK.Audio.setMusic(pack.area.music);
+      }
 
-      if (opts.banner !== false) {
+      if (opts.banner !== false && !bossToPresent) {
         const title = room.def.name || pack.area.name;
         const sub = title === pack.area.name
           ? (pack.area.subtitle || "")
@@ -355,6 +479,41 @@
 
       if (prevPackId && prevPackId !== areaId) pm.release(prevPackId);
       return room;
+    },
+
+    // تطبيق بيانات الحفظ على حالة الجلسة (بعد الترحيل g2)
+    applyProgress(save) {
+      if (!save) return;
+      const s = HK.Save.migrate(save);
+      this.flags = s.flags || {};
+      this.charmOwned = (s.charms && s.charms.owned) || [];
+      this.charmEquipped = (s.charms && s.charms.equipped) || [];
+      this.nailLevel = U.clamp(parseInt(s.nailLevel, 10) || 1, 1, 4);
+      this.notches = Math.max(3, parseInt(s.notches, 10) || 3);
+      this.vesselFragments = Math.max(0, parseInt(s.vesselFragments, 10) || 0);
+      this.essence = Math.max(0, parseInt(s.essence, 10) || 0);
+      this.paleOre = Math.max(0, parseInt(s.paleOre, 10) || 0);
+      this.stats = (s.stats && typeof s.stats === "object") ? s.stats : { deaths: 0, kills: 0, endings: [] };
+      if (this.player) {
+        this.player.nailLevel = this.nailLevel;
+        if (HK.Charms && HK.Charms.recompute) HK.Charms.recompute(this.player);
+      }
+    },
+
+    onBossDefeated(boss) {
+      if (!boss) return;
+      this.flags = this.flags || {};
+      const isNew = !this.flags["boss_" + boss.type];
+      this.flags["boss_" + boss.type] = true;
+      const wasLocking = this.bossActive === boss;
+      if (wasLocking) this.bossActive = null;
+      HK.UI.hideBossBar();
+      if (this.area) HK.Audio.setMusic(this.area.music);
+      if (isNew) {
+        HK.UI.toast("سقط «" + boss.def.name + "»! + " + (boss.def.geo || 0) + " جيو على الأرض", 3000);
+        HK.UI.showBanner(boss.def.name, "هُزم الحارس", 2200);
+      }
+      this.persistSave();
     },
 
     _finishEnter() {
@@ -373,15 +532,20 @@
       try {
         HK.UI.showLoading("إيقاظ الفارس...");
         HK.UI.setLoading(0.04, "");
-        await this._loadPacks(["core", "area.test"]);
+        await this._loadPacks(["core", "area.dirtmouth"]);
         this.state = "loading";
         this.player = null;
+        this.flags = {}; this.charmOwned = []; this.charmEquipped = [];
+        this.nailLevel = 1; this.notches = 3; this.vesselFragments = 0;
+        this.essence = 0; this.paleOre = 0;
+        this.stats = { deaths: 0, kills: 0, endings: [] };
+        this.bossActive = null; this.shopOpen = false; this.mapOpen = false;
         this.playTime = 0; this.time = 0; this.lastSavedAt = 0;
-        this.benchCheckpoint = { area: "area.test", room: "test_hall", spawn: "default" };
+        this.benchCheckpoint = { area: "area.dirtmouth", room: "town", spawn: "default" };
         this.currentSpawn = "default";
-        this.dialogOpen = false; this.transitioning = false; this._fadeStep = 0; this.fadeAlpha = 0; this.fadeAlpha = 0;
+        this.dialogOpen = false; this._dialogQueue = []; this.transitioning = false; this._fadeStep = 0; this.fadeAlpha = 0; this.fadeAlpha = 0;
         this._respawnPending = false;
-        await this.enterRoom("area.test", "test_hall", "default", { banner: true });
+        await this.enterRoom("area.dirtmouth", "town", "default", { banner: true });
         HK.UI.hideLoading();
         this._finishEnter();
         this.busy = false;
@@ -440,6 +604,7 @@
     /* ======================= الإيقاف ======================= */
     togglePause(force) {
       if (this.busy) return;
+      if (this.shopOpen || this.mapOpen) return;
       const want = force === undefined ? this.state !== "paused" : !!force;
       if (want && this.state !== "playing") return;
       if (!want && this.state !== "paused") return;
@@ -467,6 +632,8 @@
     /* ======================= الموت والعودة ======================= */
     onPlayerDying() {
       this._respawnPending = true;
+      this.stats = this.stats || { deaths: 0, kills: 0, endings: [] };
+      this.stats.deaths = (this.stats.deaths || 0) + 1;
       HK.UI.showDeath(true);
       HK.UI.setPrompt(null);
     },
@@ -479,7 +646,7 @@
     },
 
     async _respawnAtBench() {
-      const bench = this.benchCheckpoint || { area: "area.test", room: "test_hall", spawn: "default" };
+      const bench = this.benchCheckpoint || { area: "area.dirtmouth", room: "town", spawn: "default" };
       const geo = this.player ? this.player.geo : 0;
       this.busy = true;
       try {
@@ -510,13 +677,42 @@
     buildSave() {
       const p = this.player;
       const bench = this.benchCheckpoint || { area: this.areaId, room: this.roomId, spawn: this.currentSpawn };
+      const flags = this.flags || {};
+      // عدّ الميرقات من الأعلام (مصدر الحقيقة)
+      const grubs = Object.keys(flags).filter((k) => k.startsWith("grub_") && flags[k]).map((k) => k.slice(5));
       return {
-        game: "hollow16", v: 1,
+        game: "hollow16", v: 2,
         savedAt: Date.now(),
         playTime: Math.round(this.playTime || 0),
         area: this.areaId, room: this.roomId, spawn: this.currentSpawn || "default",
-        masks: p ? p.masks : 5, maxMasks: p ? p.maxMasks : 5,
-        soul: p ? p.soul : 0, geo: p ? p.geo : 0,
+        masks: p ? p.masks : 5,
+        maxMasks: p ? p.maxMasks : 5,
+        soul: p ? Math.floor(p.soul) : 0,
+        maxSoul: p ? p.maxSoul : 99,
+        geo: p ? p.geo : 0,
+        nailLevel: this.nailLevel || 1,
+        notches: this.notches || 3,
+        unlocked: p ? p.unlocked : { dash: true, spell: true },
+        spells: { spirit: 1, dive: 0, wraiths: 0 },
+        charms: {
+          owned: (this.charmOwned || []).slice(),
+          equipped: (this.charmEquipped || []).slice(),
+          fragileBroken: [],
+        },
+        flags: Object.assign({}, flags),
+        bosses: { defeated: Object.keys(flags).filter((k) => k.startsWith("boss_")).reduce((o, k) => { o[k.slice(5)] = true; return o; }, {}), hall: {} },
+        colosseum: { warrior: false, conqueror: false, fool: false },
+        dreamers: { monomon: false, lurien: false, herah: false },
+        grubs,
+        essence: this.essence || 0, paleOre: this.paleOre || 0,
+        maskShards: Math.max(0, ((p ? p.maxMasks : 5) - 5)),
+        vesselFragments: this.vesselFragments || 0,
+        map: { discovered: Object.keys(flags).filter((k) => k.startsWith("visited_")).reduce((o, k) => { o[k.slice(8)] = true; return o; }, {}) },
+        stats: {
+          deaths: (this.stats && this.stats.deaths) || 0,
+          kills: (this.stats && this.stats.kills) || 0,
+          endings: (this.stats && this.stats.endings) || [],
+        },
         bench: { area: bench.area, room: bench.room, spawn: bench.spawn || "default" },
       };
     },
@@ -550,13 +746,14 @@
       HK.UI.toast("تم تصدير ملف الحفظ", 2000);
     },
 
-    async importSave(obj) {
+    async importSave(objIn) {
       if (this.busy) return;
-      if (!HK.Save.validate(obj)) {
+      if (!HK.Save.validate(objIn)) {
         HK.UI.toast("ملف الحفظ غير صالح", 2400);
         HK.Audio.sfx("error");
         return;
       }
+      const obj = HK.Save.migrate(objIn);
       const prev = (this.room && this.player) ? this.buildSave() : null;
       const prevBench = this.benchCheckpoint ? { ...this.benchCheckpoint } : null;
       const prevPlay = this.playTime;
@@ -626,7 +823,11 @@
       this.state = "title";
       HK.Input.enabled = false; HK.Input.reset();
       this.room = null; this.area = null; this.areaPack = null; this.areaId = null; this.roomId = null;
-      this.player = null; this.enemies = []; this.pickups = []; this.projectiles = [];
+      this.player = null; this.enemies = []; this.pickups = []; this.projectiles = []; this.eprojectiles = [];
+      this.bossActive = null; this.shopOpen = false; this.mapOpen = false;
+      const shopEl = HK.$("screen-shop"); if (shopEl) shopEl.classList.add("hidden");
+      const mapEl = HK.$("screen-map"); if (mapEl) mapEl.classList.add("hidden");
+      HK.UI.hideBossBar();
       this.dialogOpen = false; this.transitioning = false; this.fadeAlpha = 0; this._fadeStep = 0; this._fadeMid = null;
       this._respawnPending = false; this.busy = false; this.hitstop = 0; this.flash = 0;
       HK.Gfx.reset(); HK.Gfx.weather = [];

@@ -316,6 +316,40 @@
       if (room.def.bench) drawProp("bench", room.def.bench.col, room.def.bench.row);
       for (const sg of room.def.signs || []) drawProp("sign", sg.col, sg.row);
 
+      // الشخصيات (NPC): أشكال مقنّعة ملوّنة
+      for (const npc of room.def.npcs || []) {
+        const nx = Math.round((npc.col + 0.5) * HK.T), ny = Math.round((npc.row + 1) * HK.T);
+        const bobN = Math.round(Math.sin(time * 2 + npc.col) * 1);
+        ctx.save();
+        ctx.fillStyle = "#101a2c";
+        ctx.beginPath();
+        ctx.moveTo(nx - 9, ny); ctx.lineTo(nx - 7, ny - 18 + bobN); ctx.lineTo(nx + 7, ny - 18 + bobN); ctx.lineTo(nx + 9, ny); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = npc.color || "#8fb2c7";
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath(); ctx.ellipse(nx, ny - 21 + bobN, 7, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = "#0a1019";
+        ctx.beginPath(); ctx.ellipse(nx - 2.5, ny - 21 + bobN, 1.6, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(nx + 2.5, ny - 21 + bobN, 1.6, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // مقتنيات تفاعلية: صناديق وتمائم ويرقات وشظايا
+      for (const pk of room.def.pickups || []) {
+        const claimed = !!(game.flags && game.flags["pickup_" + pk.id]);
+        if (claimed) continue;
+        if (pk.type === "grub") {
+          drawProp("grub", pk.col, pk.row - 0.4);
+        } else {
+          drawProp("chest", pk.col, pk.row);
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = 0.18 + 0.1 * Math.sin(time * 3 + pk.col);
+          ctx.fillStyle = "#ffd58a";
+          ctx.beginPath(); ctx.ellipse((pk.col + 0.5) * HK.T, (pk.row + 1) * HK.T - 22, 13, 15, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+
       // 4) المقتنيات
       for (const pk of game.pickups) {
         if (pk.collected) continue;
@@ -331,6 +365,21 @@
       // 5) الأعداء
       for (const e of game.enemies) {
         if (!e.alive) continue;
+        // تنبيه الزعيم قبل الهجمة
+        if (e.isBoss && e.telegraph) {
+          ctx.save(); ctx.globalCompositeOperation = "lighter";
+          ctx.globalAlpha = 0.22 + 0.16 * Math.sin(time * 14);
+          ctx.fillStyle = "#ff8a5c";
+          ctx.beginPath(); ctx.ellipse(e.x + e.w / 2, e.y + e.h / 2, e.w * 0.85, e.h * 0.85, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+        if (e.isBoss && e.stun > 0) {
+          ctx.save();
+          ctx.fillStyle = "#ffd58a";
+          ctx.font = "10px monospace"; ctx.textAlign = "center";
+          ctx.fillText("✦", e.x + e.w / 2, e.y - 6);
+          ctx.restore();
+        }
         const d = e.def.draw, img = core.__img[d.image];
         const frame = d.frames[Math.floor(e.t * d.fps) % d.frames.length];
         const dx = Math.round(e.x + e.w / 2 - d.anchorX), dy = Math.round(e.y + e.h - d.anchorY);
@@ -364,6 +413,19 @@
         ctx.globalAlpha = 0.85; ctx.fillStyle = "#bff4ff";
         ctx.beginPath(); ctx.ellipse(cx, cy, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#ffffff"; ctx.fillRect(Math.round(cx - 2), Math.round(cy - 1), 5, 3);
+        ctx.restore();
+      }
+
+      // 7ب) مقذوفات الأعداء
+      for (const pj of game.eprojectiles || []) {
+        if (pj.dead) continue;
+        const cx = pj.x + pj.w / 2, cy = pj.y + pj.h / 2;
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.3; ctx.fillStyle = pj.color || "#a7d98a";
+        ctx.beginPath(); ctx.ellipse(cx, cy, 9, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.95; ctx.fillStyle = pj.color || "#a7d98a";
+        ctx.beginPath(); ctx.ellipse(cx, cy, 5, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(Math.round(cx - 1), Math.round(cy - 2), 2, 2);
         ctx.restore();
       }
 

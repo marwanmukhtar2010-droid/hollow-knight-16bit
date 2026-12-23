@@ -54,16 +54,46 @@
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return null;
         const o = JSON.parse(raw);
-        return this.validate(o) ? o : null;
+        return this.validate(o) ? this.migrate(o) : null;
       } catch (e) { return null; }
     },
     clear() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* تجاهل */ } },
     validate(o) {
       if (!o || typeof o !== "object") return false;
+      if (o.game !== undefined && o.game !== "hollow16") return false;
+      if ((o.v || 1) > 2) return false;
       if (typeof o.area !== "string" || typeof o.room !== "string" || !o.area || !o.room) return false;
       if (!/^area\.[a-z0-9_]+$/i.test(o.area)) return false;
       if (o.bench && (typeof o.bench.area !== "string" || typeof o.bench.room !== "string")) return false;
       return true;
+    },
+    // ترحيل v1 ← v2 (حقول افتراضية آمنة، الأماكن القديمة ما تزال موجودة)
+    migrate(o) {
+      const s = Object.assign({}, o);
+      s.game = "hollow16";
+      s.v = 2;
+      if (s.nailLevel === undefined) s.nailLevel = 1;
+      if (s.notches === undefined) s.notches = 3;
+      if (s.maxSoul === undefined) s.maxSoul = 99;
+      if (!s.charms || typeof s.charms !== "object") s.charms = { owned: [], equipped: [], fragileBroken: [] };
+      s.charms.owned = Array.isArray(s.charms.owned) ? s.charms.owned : [];
+      s.charms.equipped = Array.isArray(s.charms.equipped) ? s.charms.equipped : [];
+      if (!s.flags || typeof s.flags !== "object") s.flags = {};
+      if (!s.bosses || typeof s.bosses !== "object") s.bosses = {};
+      if (!s.unlocked || typeof s.unlocked !== "object") s.unlocked = {};
+      s.unlocked.dash = s.unlocked.dash !== false;
+      s.unlocked.spell = s.unlocked.spell !== false;
+      if (!s.spells || typeof s.spells !== "object") s.spells = { spirit: 1, dive: 0, wraiths: 0 };
+      if (!Array.isArray(s.grubs)) s.grubs = [];
+      if (s.essence === undefined) s.essence = 0;
+      if (s.paleOre === undefined) s.paleOre = 0;
+      if (s.maskShards === undefined) s.maskShards = Math.max(0, (parseInt(s.maxMasks, 10) || 5) - 5);
+      if (s.vesselFragments === undefined) s.vesselFragments = Math.max(0, Math.round(((parseInt(s.maxSoul, 10) || 99) - 99) / 33));
+      if (!s.stats || typeof s.stats !== "object") s.stats = { deaths: 0, kills: 0, endings: [] };
+      if (!s.map || typeof s.map !== "object") s.map = { discovered: {} };
+      if (!s.colosseum || typeof s.colosseum !== "object") s.colosseum = { warrior: false, conqueror: false, fool: false };
+      if (!s.dreamers || typeof s.dreamers !== "object") s.dreamers = { monomon: false, lurien: false, herah: false };
+      return s;
     },
   };
 
@@ -84,13 +114,17 @@
         "load-label", "screen-title", "btn-start", "btn-continue", "btn-settings-title", "title-version", "title-storage",
         "screen-pause", "btn-resume", "btn-save-now", "btn-pause-settings", "btn-export", "btn-import", "btn-quit",
         "pause-stats", "screen-settings", "set-music", "val-music", "set-sfx", "val-sfx", "set-touch", "set-shake",
+        "btn-charms", "btn-mapopen", "screen-charms", "charms-grid", "charms-slots", "charm-info", "btn-charms-close",
+        "screen-shop", "shop-name", "shop-line", "shop-geo", "shop-items", "shop-hint", "btn-shop-close",
+        "screen-map", "map-title", "map-content", "map-hint", "btn-map-close",
+        "bossbar", "boss-name", "boss-fill",
         "set-crt", "set-fps", "btn-offline", "offline-status", "btn-settings-close", "error-box", "error-text",
         "btn-error-retry", "import-file", "rotate", "btn-retry-boot",
       ];
       for (const id of ids) this.el[id] = $(id);
       const e = this.el;
 
-      e["title-version"].textContent = "الإصدار " + HK.VERSION + " — المرحلة 1";
+      e["title-version"].textContent = "الإصدار " + HK.VERSION + " — المرحلة 2";
       e["title-storage"].textContent = HK.Storage.ok ? "الحفظ محلي على جهازك" : "الحفظ غير متاح في هذا المتصفح";
 
       // ---- شاشة العنوان ----
@@ -106,6 +140,11 @@
       e["btn-import"].addEventListener("click", () => { this.sfx("uiClick"); e["import-file"].value = ""; e["import-file"].click(); });
       e["btn-quit"].addEventListener("click", () => { this.sfx("uiClick"); HK.Game.quitToTitle(); });
       e["btn-touch-pause"].addEventListener("click", (ev) => { ev.preventDefault(); HK.Game.togglePause(); });
+      if (e["btn-charms"]) e["btn-charms"].addEventListener("click", () => { this.sfx("uiClick"); this.openCharms(); });
+      if (e["btn-charms-close"]) e["btn-charms-close"].addEventListener("click", () => { this.sfx("uiClick"); this.closeCharms(); });
+      if (e["btn-mapopen"]) e["btn-mapopen"].addEventListener("click", () => { this.sfx("uiClick"); HK.Game.togglePause(false); HK.MapScreen.open(); });
+      if (e["btn-map-close"]) e["btn-map-close"].addEventListener("click", () => { this.sfx("uiClick"); HK.MapScreen.close(); });
+      if (e["btn-shop-close"]) e["btn-shop-close"].addEventListener("click", () => { this.sfx("uiClick"); HK.NPC.closeShop(); });
 
       // ---- الإعدادات ----
       e["set-music"].addEventListener("input", () => { HK.Settings.data.music = +e["set-music"].value; e["val-music"].textContent = e["set-music"].value; HK.Settings.apply(); HK.Settings.save(); });
@@ -200,6 +239,27 @@
       document.body.classList.toggle("rotate-on", show);
     },
 
+    /* ---------- التمائم وشريط الزعيم ---------- */
+    openCharms() {
+      if (HK.Charms && HK.Charms.renderPanel) HK.Charms.renderPanel();
+      this.el["screen-charms"].classList.remove("hidden");
+    },
+    closeCharms() {
+      this.el["screen-charms"].classList.add("hidden");
+      if (HK.Game && HK.Game.state === "paused") this.renderPauseStats();
+    },
+    showBossBar(name, frac) {
+      const bar = this.el["bossbar"];
+      if (!bar) return;
+      bar.classList.remove("hidden");
+      if (name) this.el["boss-name"].textContent = name;
+      if (frac !== undefined) this.el["boss-fill"].style.width = Math.round(U.clamp(frac, 0, 1) * 100) + "%";
+    },
+    hideBossBar() {
+      const bar = this.el["bossbar"];
+      if (bar) bar.classList.add("hidden");
+    },
+
     /* ---------- شاشات ---------- */
     showTitle() {
       const e = this.el;
@@ -256,6 +316,7 @@
       e["pause-stats"].innerHTML =
         "المنطقة: " + (g.area ? g.area.name : "—") + " • الغرفة: " + (g.room.def.name || g.room.id) + "<br>" +
         "مدة اللعب: " + U.fmtTime(g.playTime) + " • الأقنعة: " + p.masks + "/" + p.maxMasks + " • الروح: " + Math.floor(p.soul) + " • الجيو: " + p.geo + "<br>" +
+        "المسمار: مستوى " + (g.nailLevel || 1) + " (ضرر " + ((p.mods && p.mods.nailDamage) || 5) + ") • التمائم: " + ((g.charmEquipped || []).length) + " مجهّزة • اليرقات: " + (HK.NPC ? HK.NPC.grubCount() : 0) + "<br>" +
         "آخر حفظ: " + saved;
     },
 
@@ -373,7 +434,7 @@
       if (!assets.length) { status.textContent = "لا توجد ملفات للتنزيل"; return; }
       this._offBusy = true; e["btn-offline"].disabled = true;
       try {
-        const cache = await caches.open("hk16-v1");
+        const cache = await caches.open("hk16-v2");
         const base = location.href.split("#")[0].replace(/[^/]*$/, "");
         const ver = HK.PackManager.manifest.version || "0";
         let done = 0;
