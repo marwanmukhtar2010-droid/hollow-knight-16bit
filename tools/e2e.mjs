@@ -31,6 +31,7 @@ const KEYS = {
   ArrowLeft: ["ArrowLeft", 37], ArrowRight: ["ArrowRight", 39], ArrowUp: ["ArrowUp", 38], ArrowDown: ["ArrowDown", 40],
   Space: [" ", 32], KeyW: ["w", 87], KeyA: ["a", 65], KeyS: ["s", 83], KeyD: ["d", 68],
   KeyJ: ["j", 74], KeyK: ["k", 75], KeyL: ["l", 76], KeyE: ["e", 69], KeyP: ["p", 80], Escape: ["Escape", 27],
+  KeyM: ["m", 77],
 };
 
 class Browser {
@@ -195,7 +196,7 @@ try {
     await b.shot("02_game");
 
     const p0 = await b.eval("({x: HK.Game.player.x, y: HK.Game.player.y, room: HK.Game.roomId, area: HK.Game.areaId, enemies: HK.Game.enemies.length, masks: HK.Game.player.masks})");
-    check("spawn info", p0.room === "test_hall" && p0.area === "area.test" && p0.enemies === 9, JSON.stringify(p0));
+    check("spawn info", p0.room === "town" && p0.area === "area.dirtmouth" && p0.enemies === 1, JSON.stringify(p0));
 
     // حركة يمين
     await b.keyDown("ArrowRight"); await sleep(600); await b.keyUp("ArrowRight"); await sleep(100);
@@ -222,6 +223,11 @@ try {
     const atk = await b.eval("({attackTimer: HK.Game.player.attackTimer, slashTimer: HK.Game.player.slashTimer, slashDir: HK.Game.player.slashDir})");
     check("attack triggers", atk.slashTimer > 0, JSON.stringify(atk));
     await b.shot("03_attack");
+
+    // انتقل إلى ساحة التدريب لاختبار القتال على الزواحف (نفس إحداثيات المرحلة الأولى)
+    await b.eval("HK.Game.enterRoom('area.test', 'test_hall', 'default', { banner: false })");
+    await b.waitFor("HK.Game.areaId === 'area.test' && !HK.Game.busy", 9000, "training hall");
+    await sleep(400);
 
     // هجوم بالسيف على عدو قريب
     await b.eval("(() => { const g = HK.Game, e = g.enemies.find(e => e.type === 'crawler' && e.alive); g.player.x = e.x - 14; g.player.y = e.y + e.h - g.player.h; g.player.vy = 0; g.player.facing = 1; g.player.placeAt ? 0 : 0; e.dir = 1; })()");
@@ -266,31 +272,47 @@ try {
     check("spell cast consumes 33 soul and spawns projectile", spell.soul === 7 && spell.proj >= 1, JSON.stringify(spell));
     await b.shot("06_spell");
 
-    // البوابة: انتقال كسول إلى greenpath
+    // البوابات: ساحة التدريب ← ديرتموث ← طريق البئر ← مفترق الطرق (تحميل كسول)
     await b.eval("(() => { const g = HK.Game, gt = g.room.def.gates[0]; g.projectiles = []; g.player.placeAt((gt.col + 0.5) * 16, (gt.row + 1) * 16); })()");
     await sleep(200);
     const gprompt = await b.eval("document.getElementById('prompt').textContent");
     check("gate prompt shows", gprompt.includes("المرور"), gprompt);
     const packsBefore = b.requests.filter((u) => u.includes(".pack.js")).length;
     await b.tapKey("KeyE", 50);
-    await b.waitFor("HK.Game.state === 'playing' && HK.Game.areaId === 'area.greenpath' && !HK.Game.transitioning && !HK.Game.busy", 9000, "greenpath loaded");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.areaId === 'area.dirtmouth' && HK.Game.roomId === 'town' && !HK.Game.transitioning && !HK.Game.busy", 9000, "dirt town loaded");
     await sleep(700);
-    const gp = await b.eval("({area: HK.Game.areaId, room: HK.Game.roomId, px: HK.Game.player.x, masks: HK.Game.player.masks, hasGreen: HK.PackManager.has('area.greenpath'), hasTest: HK.PackManager.has('area.test'), save: JSON.parse(localStorage.getItem('hk16.save.v1')).area, enemies: HK.Game.enemies.length})");
-    check("gate transitions to greenpath", gp.area === "area.greenpath" && gp.room === "grove" && gp.hasGreen && !gp.hasTest, JSON.stringify(gp));
-    const packsAfter = b.requests.filter((u) => u.includes(".pack.js")).length;
-    check("greenpath pack lazy-loaded on demand", packsAfter === packsBefore + 1, `${packsBefore} -> ${packsAfter}`);
-    check("gate autosaves", gp.save === "area.greenpath");
+    const gp = await b.eval("({area: HK.Game.areaId, room: HK.Game.roomId, px: HK.Game.player.x, masks: HK.Game.player.masks, hasDirt: HK.PackManager.has('area.dirtmouth'), hasTest: HK.PackManager.has('area.test'), save: JSON.parse(localStorage.getItem('hk16.save.v1')).area, enemies: HK.Game.enemies.length})");
+    check("gate transitions to dirt town (test released)", gp.area === "area.dirtmouth" && gp.room === "town" && gp.hasDirt && !gp.hasTest, JSON.stringify(gp));
+    const packsMid = b.requests.filter((u) => u.includes(".pack.js")).length;
+    check("dirt pack data cached (images reloaded, no refetch)", packsMid === packsBefore, `${packsBefore} -> ${packsMid}`);
+    check("gate autosaves v2", gp.save === "area.dirtmouth");
     await b.shot("07_greenpath");
 
-    // البوابة الخلفية
+    // بوابة طريق البئر ثم النزول إلى مفترق الطرق
+    await b.eval("(() => { const g = HK.Game, gt = g.room.def.gates[1]; g.player.placeAt((gt.col + 0.5) * 16, (gt.row + 1) * 16); })()");
+    await sleep(200);
+    await b.tapKey("KeyE", 50);
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.roomId === 'road' && !HK.Game.transitioning && !HK.Game.busy", 9000, "road loaded");
+    await sleep(400);
+    await b.eval("(() => { const g = HK.Game, gt = g.room.def.gates[1]; g.player.placeAt((gt.col + 0.5) * 16, (gt.row + 1) * 16); })()");
+    await sleep(200);
+    await b.tapKey("KeyE", 50);
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.areaId === 'area.crossroads' && HK.Game.roomId === 'hub' && !HK.Game.transitioning && !HK.Game.busy", 9000, "crossroads loaded");
+    await sleep(600);
+    const cross = await b.eval("({area: HK.Game.areaId, room: HK.Game.roomId, hasCross: HK.PackManager.has('area.crossroads'), hasDirt: HK.PackManager.has('area.dirtmouth'), enemies: HK.Game.enemies.length})");
+    check("gate transitions to crossroads hub", cross.area === "area.crossroads" && cross.room === "hub" && cross.hasCross && !cross.hasDirt && cross.enemies === 7, JSON.stringify(cross));
+    const packsAfter = b.requests.filter((u) => u.includes(".pack.js")).length;
+    check("crossroads pack lazy-loaded on demand", packsAfter === packsMid + 1, `${packsMid} -> ${packsAfter}`);
+
+    // البوابة الخلفية: المفترق ← طريق البئر
     await b.eval("(() => { const g = HK.Game, gt = g.room.def.gates[0]; g.player.placeAt((gt.col + 0.5) * 16, (gt.row + 1) * 16); })()");
     await sleep(200);
     await b.tapKey("KeyE", 50);
-    await b.waitFor("HK.Game.state === 'playing' && HK.Game.areaId === 'area.test' && !HK.Game.transitioning && !HK.Game.busy", 9000, "back to test");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.areaId === 'area.dirtmouth' && HK.Game.roomId === 'road' && !HK.Game.transitioning && !HK.Game.busy", 9000, "back to road");
     await sleep(500);
     const back = await b.eval("({area: HK.Game.areaId, room: HK.Game.roomId, spawn: HK.Game.currentSpawn, x: HK.Game.player.x})");
-    check("gate returns to test_hall via from_grove", back.area === "area.test" && back.spawn === "from_grove" && back.x > 700, JSON.stringify(back));
-    check("test pack reloaded after release", await b.eval("HK.PackManager.has('area.test')"));
+    check("gate returns to road via from_cross", back.area === "area.dirtmouth" && back.room === "road" && back.spawn === "from_cross" && back.x > 400, JSON.stringify(back));
+    check("dirt pack reloaded after release", await b.eval("HK.PackManager.has('area.dirtmouth')"));
 
     // الإيقاف المؤقت
     await b.tapKey("Escape", 50); await sleep(250);
@@ -320,14 +342,14 @@ try {
 
     // الخروج للقائمة ثم المتابعة
     await b.clickSel("#btn-quit"); await sleep(500);
-    const title2 = await b.eval("({state: HK.Game.state, contDisabled: document.getElementById('btn-continue').disabled, titleShown: !document.getElementById('screen-title').classList.contains('hidden'), hasTest: HK.PackManager.has('area.test')})");
-    check("quit to title releases pack & enables continue", title2.state === "title" && !title2.contDisabled && title2.titleShown && !title2.hasTest, JSON.stringify(title2));
+    const title2 = await b.eval("({state: HK.Game.state, contDisabled: document.getElementById('btn-continue').disabled, titleShown: !document.getElementById('screen-title').classList.contains('hidden'), hasDirt: HK.PackManager.has('area.dirtmouth')})");
+    check("quit to title releases pack & enables continue", title2.state === "title" && !title2.contDisabled && title2.titleShown && !title2.hasDirt, JSON.stringify(title2));
     await b.shot("10_title_continue");
     await b.clickSel("#btn-continue");
     await b.waitFor("HK.Game.state === 'playing' && !HK.Game.busy", 9000, "continued");
     await sleep(400);
-    const cont = await b.eval("({area: HK.Game.areaId, spawn: HK.Game.currentSpawn, x: HK.Game.player.x, masks: HK.Game.player.masks})");
-    check("continue restores saved location", cont.area === "area.test" && cont.x > 600, JSON.stringify(cont));
+    const cont = await b.eval("({area: HK.Game.areaId, room: HK.Game.roomId, spawn: HK.Game.currentSpawn, x: HK.Game.player.x, masks: HK.Game.player.masks})");
+    check("continue restores saved location", cont.area === "area.dirtmouth" && cont.room === "road" && cont.x > 400, JSON.stringify(cont));
 
     console.log("\n--- console logs (important) ---");
     for (const l of b.logs.filter((l) => /PackManager|HK16|SW|error|warn/i.test(l.text))) console.log("  [" + l.type + "] " + l.text);
@@ -353,7 +375,12 @@ try {
     const au2 = await b.eval("({active: HK.Audio.active.map(s => s.id + (s.fading ? ':fade' : '')), step: HK.Audio.active.filter(s=>!s.fading).map(s=>s.step), ct: HK.Audio.ctx.currentTime, musicGain: HK.Audio.musicBus && HK.Audio.musicBus.gain.value})");
     check("audio unlocked & context running", au.ready && au.state === "running", JSON.stringify({ ready: au.ready, state: au.state }));
     const advanced = au2.step[0] !== s0.step || (s0.step === 0 && au2.step[0] > 0);
-    check("cavern track active and sequencing", au2.active.includes("cavern") && !au2.active.includes("menu:fade") && au2.ct > s0.ct + 0.5 && advanced, JSON.stringify({ s0, active: au2.active, step: au2.step, ct: au2.ct }));
+    check("town track active and sequencing", au2.active.includes("town") && !au2.active.includes("menu:fade") && au2.ct > s0.ct + 0.5 && advanced, JSON.stringify({ s0, active: au2.active, step: au2.step, ct: au2.ct }));
+
+    // انتقل إلى ساحة التدريب لبقية اختبارات القتال (إحداثيات المرحلة الأولى)
+    await b.eval("HK.Game.enterRoom('area.test', 'test_hall', 'default', { banner: false })");
+    await b.waitFor("HK.Game.areaId === 'area.test' && !HK.Game.busy", 9000, "training hall deep");
+    await sleep(400);
 
     // ===== WASD + اتجاهات الضربة =====
     await b.eval("(() => { const g = HK.Game; g.enemies.forEach(e => { e.alive = false; e.respawnTimer = 0; }); g.player.placeAt(18 * 16 + 8, 20 * 16); })()");
@@ -445,9 +472,8 @@ try {
     await sleep(150); await b.tapKey("KeyE", 50); await sleep(250);
     const benchOk = await b.eval("HK.Game.benchCheckpoint && HK.Game.benchCheckpoint.spawn === 'bench' && HK.Game.player.masks === 5");
     check("bench checkpoint set", benchOk === true);
-    // اذهب إلى غرينباث
-    await b.eval("(() => { const g = HK.Game, gt = g.room.def.gates[0]; g.player.placeAt((gt.col + 0.5) * 16, (gt.row + 1) * 16); })()");
-    await sleep(150); await b.tapKey("KeyE", 50);
+    // اذهب إلى غرينباث (مباشرة — اختبار الموت والعودة للمقعد)
+    await b.eval("HK.Game.enterRoom('area.greenpath', 'grove', 'from_entry', { banner: false })");
     await b.waitFor("HK.Game.state === 'playing' && HK.Game.areaId === 'area.greenpath' && !HK.Game.transitioning && !HK.Game.busy", 9000, "greenpath for death test");
     await sleep(400);
     const groveAudio = await b.eval("({cur: HK.Audio.currentId, active: HK.Audio.active.map(s => s.id + (s.fading ? ':fade' : ''))})");
@@ -525,6 +551,96 @@ try {
     for (const l of b.logs.filter((l) => /PackManager|HK16|SW|error|warn/i.test(l.text))) console.log("  [" + l.type + "] " + l.text);
   }
 
+  if (mode === "p2") {
+    await b.waitFor("window.HK && HK.Game.state === 'title'", 8000);
+    await b.clickSel("#btn-start");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.areaId === 'area.dirtmouth' && !HK.Game.busy", 9000, "p2 start dirt");
+    await sleep(600);
+    await b.eval("HK.Game.player.geo = 500; HK.Game.player.masks = HK.Game.player.maxMasks;");
+
+    // حوار NPC متعدد الأسطر (الشيخ)
+    await b.eval("(() => { const g = HK.Game, n = g.room.def.npcs.find(x => x.id === 'elder'); g.player.placeAt((n.col + 0.5) * 16, (n.row + 1) * 16); })()");
+    await sleep(200);
+    await b.tapKey("KeyE", 50); await sleep(200);
+    let dlg = await b.eval("({open: HK.Game.dialogOpen, text: document.getElementById('dialog-text').textContent})");
+    check("NPC dialog opens with elder line 1", dlg.open && dlg.text.includes("ديرتموث"), JSON.stringify({ open: dlg.open, t: dlg.text.slice(0, 40) }));
+    await b.tapKey("KeyE", 50); await sleep(150);
+    dlg = await b.eval("({open: HK.Game.dialogOpen, text: document.getElementById('dialog-text').textContent})");
+    check("NPC dialog advances to line 2", dlg.open && dlg.text.includes("مفترق"), JSON.stringify({ open: dlg.open, t: dlg.text.slice(0, 40) }));
+    await b.tapKey("KeyE", 50); await sleep(120);
+    await b.tapKey("KeyE", 50); await sleep(150);
+    check("NPC dialog closes after last line", (await b.eval("HK.Game.dialogOpen")) === false);
+
+    // متجر سلي: شراء صائد الروح
+    await b.eval("(() => { const g = HK.Game, n = g.room.def.npcs.find(x => x.id === 'sly'); g.player.placeAt((n.col + 0.5) * 16, (n.row + 1) * 16); })()");
+    await sleep(200);
+    await b.tapKey("KeyE", 50); await sleep(300);
+    const shop = await b.eval("({open: HK.Game.shopOpen, shown: !document.getElementById('screen-shop').classList.contains('hidden'), items: document.querySelectorAll('#shop-items .shop-item').length})");
+    check("shop opens at Sly", shop.open && shop.shown && shop.items >= 2, JSON.stringify(shop));
+    await b.eval("(() => { const btns = document.querySelectorAll('#shop-items .shop-item button'); btns[0].click(); })()");
+    await sleep(250);
+    const bought = await b.eval("({owned: HK.Game.charmOwned, geo: HK.Game.player.geo})");
+    check("buying Soul Catcher charm", bought.owned.includes("soul_catcher") && bought.geo === 400, JSON.stringify(bought));
+    await b.clickSel("#btn-shop-close"); await sleep(200);
+    check("shop closes", (await b.eval("HK.Game.shopOpen")) === false);
+
+    // تجهيز التميمة من شاشة الإيقاف
+    await b.tapKey("Escape", 50); await sleep(250);
+    await b.clickSel("#btn-charms"); await sleep(300);
+    const charmsShown = await b.eval("!document.getElementById('screen-charms').classList.contains('hidden')");
+    check("charms screen opens from pause", charmsShown === true);
+    await b.eval("document.querySelector('[data-charm=\"soul_catcher\"]').click()");
+    await sleep(200);
+    const eq = await b.eval("({equipped: HK.Game.charmEquipped, soulGain: HK.Game.player.mods.soulGain, slots: HK.Charms.slotsUsed()})");
+    check("equipping Soul Catcher modifies soul gain", eq.equipped.includes("soul_catcher") && eq.soulGain === 14 && eq.slots === 2, JSON.stringify(eq));
+    await b.clickSel("#btn-charms-close"); await sleep(200);
+    await b.clickSel("#btn-resume"); await sleep(250);
+    check("resume after charms", (await b.eval("HK.Game.state")) === "playing");
+
+    // الخريطة بمفتاح M
+    await b.tapKey("KeyM", 60); await sleep(300);
+    const mapSt = await b.eval("({open: HK.Game.mapOpen, shown: !document.getElementById('screen-map').classList.contains('hidden'), hasTown: document.getElementById('map-content').textContent.includes('ديرتموث')})");
+    check("map opens with M and shows Dirtmouth", mapSt.open && mapSt.shown && mapSt.hasTown, JSON.stringify(mapSt));
+    await b.tapKey("KeyM", 60); await sleep(200);
+    check("map closes with M", (await b.eval("HK.Game.mapOpen")) === false);
+
+    // يرقة قابلة للجمع (كهف اليرقات)
+    await b.eval("HK.Game.enterRoom('area.crossroads', 'west', 'from_hub', { banner: false })");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.roomId === 'west' && !HK.Game.busy", 9000, "west grub cave");
+    await sleep(400);
+    await b.eval("(() => { const g = HK.Game, pk = g.room.def.pickups.find(x => x.id === 'grub_west1'); g.player.placeAt((pk.col + 0.5) * 16, (pk.row + 1) * 16); })()");
+    await sleep(200);
+    await b.tapKey("KeyE", 50); await sleep(250);
+    const grub = await b.eval("({flag: !!HK.Game.flags['grub_grub_west1'], count: HK.NPC.grubCount(), dlg: document.getElementById('dialog-text').textContent})");
+    check("grub rescued & counted", grub.flag && grub.count >= 1 && grub.dlg.includes("يرقة"), JSON.stringify(grub));
+
+    // زعيم: الفارس الزائف (قفل ساحة + شريط صحة + هزيمة)
+    await b.eval("HK.Game.dialogOpen && HK.Game.closeDialog(); HK.Game.enterRoom('area.crossroads', 'false_arena', 'default', { banner: false })");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.roomId === 'false_arena' && HK.Game.bossActive && HK.Game.bossActive.alive && !HK.Game.busy", 9000, "false knight arena");
+    await sleep(500);
+    const bossSt = await b.eval("({barShown: !document.getElementById('bossbar').classList.contains('hidden'), name: document.getElementById('boss-name').textContent, hp: HK.Game.bossActive.hp})");
+    check("boss bar shows False Knight", bossSt.barShown && bossSt.name.includes("الفارس الزائف") && bossSt.hp === 95, JSON.stringify(bossSt));
+    await b.eval("(() => { const g = HK.Game, b = g.bossActive; b.hp = 5; const p = g.player; p.placeAt(b.x - 20, b.y + b.h); p.facing = 1; p.invuln = 5; p.attackCd = 0; })()");
+    await sleep(120);
+    await b.tapKey("KeyJ", 50); await sleep(300);
+    await b.eval("(() => { const g = HK.Game, b = g.enemies.find(e => e.isBoss); if (b && b.alive) b.takeDamage(99, 1, g.player); })()");
+    await sleep(350);
+    const bossAfter = await b.eval("({flag: !!HK.Game.flags['boss_false_knight'], active: HK.Game.bossActive, barHidden: document.getElementById('bossbar').classList.contains('hidden')})");
+    check("boss defeated sets flag & unlocks", bossAfter.flag && bossAfter.active === null && bossAfter.barHidden, JSON.stringify(bossAfter));
+
+    // ترحيل حفظ v1 ← v2 (دون تحميل فعلي)
+    const mig = await b.eval("(() => { const m = HK.Save.migrate({game:'hollow16', v:1, area:'area.test', room:'test_hall', masks:3, maxMasks:5, soul:10, geo:50}); return {v: m.v, nail: m.nailLevel, notches: m.notches, charms: !!m.charms, flags: !!m.flags, area: m.area}; })()");
+    check("v1 save migrates to v2 defaults", mig.v === 2 && mig.nail === 1 && mig.notches === 3 && mig.charms && mig.flags && mig.area === "area.test", JSON.stringify(mig));
+
+    // حفظ v2 يحتوي الحقول الجديدة
+    const sv = await b.eval("JSON.stringify(HK.Game.buildSave())");
+    const svObj = JSON.parse(sv);
+    check("buildSave emits v2 with charms/bosses", svObj.v === 2 && svObj.charms.owned.includes("soul_catcher") && svObj.bosses.defeated.false_knight === true && svObj.flags["boss_false_knight"] === true, JSON.stringify({ v: svObj.v, owned: svObj.charms.owned, defeated: svObj.bosses.defeated }));
+
+    console.log("\n--- p2 logs ---");
+    for (const l of b.logs.filter((l) => /PackManager|HK16|error|warn/i.test(l.text))) console.log("  [" + l.type + "] " + l.text);
+  }
+
   if (mode === "touch") {
     const centerOf = async (sel) => b.eval(`(() => { const el = document.querySelector(${JSON.stringify(sel)}); if (!el) return null; const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, display: cs.display, vis: cs.visibility }; })()`);
     const tapAt = async (x, y, hold = 55) => {
@@ -551,7 +667,7 @@ try {
     const jumpC = await centerOf(".tbtn-jump");
     check("touch buttons are finger-sized", base.w >= 44 && jumpC.w >= 44, JSON.stringify({ stick: Math.round(base.w), jump: Math.round(jumpC.w) }));
     // نزيح اللاعب لمنطقة خالية أولًا
-    await b.eval("(() => { const g = HK.Game; g.enemies.forEach(e => { e.alive = false; e.respawnTimer = 0; }); g.player.placeAt(15 * 16, 20 * 16); })()");
+    await b.eval("(() => { const g = HK.Game; g.enemies.forEach(e => { e.alive = false; e.respawnTimer = 0; }); g.player.placeAt(15 * 16, 14 * 16); })()");
     await sleep(100);
     const jx0 = await b.eval("HK.Game.player.x");
     const sx = base.x, sy = base.y;
@@ -572,7 +688,7 @@ try {
     check("releasing joystick stops movement", Math.abs(jx3 - jx2) < 12, JSON.stringify({ jx2, jx3 }));
 
     // زر القفز
-    await b.eval("HK.Game.player.placeAt(15 * 16, 20 * 16)");
+    await b.eval("HK.Game.player.placeAt(15 * 16, 14 * 16)");
     await sleep(120);
     const jc = await centerOf(".tbtn-jump");
     await b.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: jc.x, y: jc.y, id: 22, radiusX: 4, radiusY: 4, force: 1 }] });
@@ -583,7 +699,7 @@ try {
     await sleep(650);
 
     // زر الضربة
-    await b.eval("HK.Game.player.placeAt(15 * 16, 20 * 16)");
+    await b.eval("HK.Game.player.placeAt(15 * 16, 14 * 16)");
     await sleep(100);
     const ac = await tapSel(".tbtn-atk", 50);
     await sleep(40);
@@ -592,7 +708,7 @@ try {
     await sleep(450);
 
     // زر الاندفاع
-    await b.eval("HK.Game.player.placeAt(15 * 16, 20 * 16)");
+    await b.eval("HK.Game.player.placeAt(15 * 16, 14 * 16)");
     await sleep(100);
     await tapSel(".tbtn-dash", 50);
     await sleep(60);
@@ -657,8 +773,8 @@ try {
     check("offline button enabled on http", off.disabled === false, JSON.stringify(off));
     await b.clickSel("#btn-offline");
     await b.waitFor("document.getElementById('offline-status').textContent.includes('تم!') || /تعذّر|غير/.test(document.getElementById('offline-status').textContent)", 12000, "offline cache done");
-    const offDone = await b.eval("(async () => { const k = await (await caches.open('hk16-v1')).keys(); const urls = k.map(r => r.url); return { status: document.getElementById('offline-status').textContent, keys: k.length, packKeys: urls.filter(u => u.includes('.pack.js')).length, imgKeys: urls.filter(u => u.includes('.png')).length, hasIndex: urls.some(u => u.endsWith('/index.html')) }; })()");
-    check("offline cache contains all packs & images", offDone.status.includes("تم!") && offDone.packKeys === 3 && offDone.imgKeys >= 9 && offDone.hasIndex, JSON.stringify(offDone));
+    const offDone = await b.eval("(async () => { const k = await (await caches.open('hk16-v2')).keys(); const urls = k.map(r => r.url); return { status: document.getElementById('offline-status').textContent, keys: k.length, packKeys: urls.filter(u => u.includes('.pack.js')).length, imgKeys: urls.filter(u => u.includes('.png')).length, hasIndex: urls.some(u => u.endsWith('/index.html')) }; })()");
+    check("offline cache contains all packs & images", offDone.status.includes("تم!") && offDone.packKeys === 5 && offDone.imgKeys >= 9 && offDone.hasIndex, JSON.stringify(offDone));
     await b.shot("h01_offline_done");
     await b.clickSel("#btn-settings-close"); await sleep(200);
 
@@ -685,13 +801,17 @@ try {
     await b.waitFor("HK.Game.state === 'playing' && !HK.Game.busy", 9000, "offline continue");
     await sleep(500);
     const offPlay = await b.eval("({area: HK.Game.areaId, masks: HK.Game.player.masks, imgs: [...HK.PackManager.data.get('core').__img && Object.values(HK.PackManager.data.get('core').__img)].every(i => i.complete && i.naturalWidth > 0)})");
-    check("continue works offline (packs & images from cache)", offPlay.area === "area.test" && offPlay.masks === 5 && offPlay.imgs, JSON.stringify(offPlay));
-    await b.eval("(() => { const g = HK.Game, gt = g.room.def.gates[0]; g.player.placeAt((gt.col + 0.5) * 16, (gt.row + 1) * 16); })()");
+    check("continue works offline (packs & images from cache)", offPlay.area === "area.dirtmouth" && offPlay.masks === 5 && offPlay.imgs, JSON.stringify(offPlay));
+    await b.eval("(() => { const g = HK.Game, gt = g.room.def.gates[1]; g.player.placeAt((gt.col + 0.5) * 16, (gt.row + 1) * 16); })()");
     await sleep(200); await b.tapKey("KeyE", 50);
-    await b.waitFor("HK.Game.state === 'playing' && HK.Game.areaId === 'area.greenpath' && !HK.Game.transitioning && !HK.Game.busy", 9000, "offline greenpath");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.roomId === 'road' && !HK.Game.transitioning && !HK.Game.busy", 9000, "offline road");
+    await sleep(300);
+    await b.eval("(() => { const g = HK.Game, gt = g.room.def.gates[1]; g.player.placeAt((gt.col + 0.5) * 16, (gt.row + 1) * 16); })()");
+    await sleep(200); await b.tapKey("KeyE", 50);
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.areaId === 'area.crossroads' && HK.Game.roomId === 'hub' && !HK.Game.transitioning && !HK.Game.busy", 9000, "offline crossroads");
     await sleep(600);
-    const offGreen = await b.eval("({area: HK.Game.areaId, room: HK.Game.roomId, imgs: Object.values(HK.PackManager.data.get('area.greenpath').__img).every(i => i.complete && i.naturalWidth > 0), enemies: HK.Game.enemies.length})");
-    check("lazy area transition works offline from cache", offGreen.area === "area.greenpath" && offGreen.room === "grove" && offGreen.imgs && offGreen.enemies === 7, JSON.stringify(offGreen));
+    const offGreen = await b.eval("({area: HK.Game.areaId, room: HK.Game.roomId, imgs: Object.values(HK.PackManager.data.get('area.crossroads').__img).every(i => i.complete && i.naturalWidth > 0), enemies: HK.Game.enemies.length})");
+    check("lazy area transition works offline from cache", offGreen.area === "area.crossroads" && offGreen.room === "hub" && offGreen.imgs && offGreen.enemies === 7, JSON.stringify(offGreen));
     await b.shot("h03_offline_greenpath");
     await b.send("Network.emulateNetworkConditions", { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
 

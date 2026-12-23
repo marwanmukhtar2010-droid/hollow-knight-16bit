@@ -148,6 +148,7 @@
     /* ======================= خطوة الفيزياء ======================= */
     _update(dt) {
       if (this.transitioning) return;
+      if (HK.Input.pressed.has("map")) { HK.MapScreen.toggle(); return; }
       if (this.shopOpen || this.mapOpen) return;
       if (this.hitstop > 0) { this.hitstop -= dt; return; }
       if (this.flash > 0) this.flash = Math.max(0, this.flash - dt);
@@ -155,7 +156,6 @@
       const p = this.player;
       if (!p) return;
       if (p.dead) { p.update(dt); return; }
-      if (HK.Input.pressed.has("map")) { HK.MapScreen.open(); return; }
       this.playTime += dt;
       p.update(dt);
       for (const e of this.enemies) e.update(dt);

@@ -519,7 +519,7 @@ body:not(.touch-on) .mini-btn { display: none; }
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 <script>
 window.__MANIFEST__ = {
-  "version": "3b206a5569",
+  "version": "fc22f64b64",
   "packs": {
     "core": "assets/packs/core.pack.js",
     "area.test": "assets/areas/test/area.pack.js",
@@ -556,7 +556,7 @@ window.__OFFLINE_ASSETS__ = [
   "assets/icons/icon-maskable-512.png",
   "assets/packs/core.pack.js"
 ];
-window.__BUILD__ = "3b206a5569";
+window.__BUILD__ = "fc22f64b64";
 
 </script>
 <script>
@@ -3968,6 +3968,7 @@ window.__BUILD__ = "3b206a5569";
     /* ======================= خطوة الفيزياء ======================= */
     _update(dt) {
       if (this.transitioning) return;
+      if (HK.Input.pressed.has("map")) { HK.MapScreen.toggle(); return; }
       if (this.shopOpen || this.mapOpen) return;
       if (this.hitstop > 0) { this.hitstop -= dt; return; }
       if (this.flash > 0) this.flash = Math.max(0, this.flash - dt);
@@ -3975,7 +3976,6 @@ window.__BUILD__ = "3b206a5569";
       const p = this.player;
       if (!p) return;
       if (p.dead) { p.update(dt); return; }
-      if (HK.Input.pressed.has("map")) { HK.MapScreen.open(); return; }
       this.playTime += dt;
       p.update(dt);
       for (const e of this.enemies) e.update(dt);
