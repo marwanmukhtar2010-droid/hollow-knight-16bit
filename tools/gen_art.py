@@ -914,8 +914,9 @@ def make_tiles(pal, seed, kind):
     d.rectangle([0, 4, 15, 4], fill=rgba("#c8f28a"))
     for _ in range(5):
         bx = rnd.randint(1, 13)
+        by = 8 + rnd.randint(0, 4)
         d.ellipse(
-            [bx, 8 + rnd.randint(0, 4), bx + 2, 10 + rnd.randint(0, 4)],
+            [bx, by, bx + 2, by + 2],
             fill=rgba("#b7e878"),
         )
     for _ in range(4):
