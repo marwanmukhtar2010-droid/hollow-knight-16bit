@@ -16,7 +16,21 @@ OUT_TEST = os.path.join(ROOT, "dist", "assets", "areas", "test")
 OUT_GREEN = os.path.join(ROOT, "dist", "assets", "areas", "greenpath")
 OUT_DIRT = os.path.join(ROOT, "dist", "assets", "areas", "dirtmouth")
 OUT_CROSS = os.path.join(ROOT, "dist", "assets", "areas", "crossroads")
-for d in (OUT_CORE, OUT_TEST, OUT_GREEN, OUT_DIRT, OUT_CROSS):
+OUT_FUNGAL = os.path.join(ROOT, "dist", "assets", "areas", "fungal")
+OUT_FOG = os.path.join(ROOT, "dist", "assets", "areas", "fogcanyon")
+OUT_CITY = os.path.join(ROOT, "dist", "assets", "areas", "city")
+OUT_CRYSTAL = os.path.join(ROOT, "dist", "assets", "areas", "crystal")
+for d in (
+    OUT_CORE,
+    OUT_TEST,
+    OUT_GREEN,
+    OUT_DIRT,
+    OUT_CROSS,
+    OUT_FUNGAL,
+    OUT_FOG,
+    OUT_CITY,
+    OUT_CRYSTAL,
+):
     os.makedirs(d, exist_ok=True)
 
 
@@ -439,14 +453,102 @@ def spitter_frame(i):
     return img
 
 
+def lobber_frame(i):
+    img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    body = rgba("#b0764a")
+    hi = rgba("#d8a878")
+    dk = rgba("#6e4526")
+    puff = [0, 1][i % 2]
+    d.ellipse([6, 12, 18, 21], fill=dk)
+    d.ellipse([7, 11, 17, 20], fill=body)
+    d.ellipse([9, 11, 14, 15], fill=hi)
+    d.arc([8, 6 - puff, 16, 14 - puff], 180, 360, fill=hi, width=2)
+    d.point((16, 8 - puff), fill=rgba("#ffd58a"))
+    d.point((10, 16), fill=rgba("#2b1c10"))
+    d.point((14, 16), fill=rgba("#2b1c10"))
+    return img
+
+
+def floater_frame(i):
+    img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    dome = rgba("#a8c8e8", 220)
+    dome_hi = rgba("#e2f0ff", 230)
+    tent = rgba("#6f9fd8")
+    sway = [-1, 1][i % 2]
+    d.pieslice([4, 4, 20, 20], 180, 360, fill=dome)
+    d.pieslice([7, 6, 17, 18], 180, 360, fill=dome_hi)
+    for tx in (8, 12, 16):
+        d.line([(tx, 13), (tx + sway, 20)], fill=tent, width=1)
+    d.point((10, 10), fill=rgba("#16283f"))
+    d.point((14, 10), fill=rgba("#16283f"))
+    return img
+
+
+def bomber_frame(i):
+    img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    body = rgba("#c2553a")
+    hi = rgba("#e88a6c")
+    dk = rgba("#6e2a1c")
+    leg = [0, 1][i % 2]
+    d.line([(9, 19), (8 - leg, 23)], fill=dk)
+    d.line([(15, 19), (16 + leg, 23)], fill=dk)
+    d.ellipse([6, 9, 18, 20], fill=body)
+    d.ellipse([8, 10, 15, 16], fill=hi)
+    d.rectangle([10, 5, 14, 9], fill=dk)
+    d.point((12, 4), fill=rgba("#ffd58a"))
+    d.rectangle([10, 13, 11, 14], fill=rgba("#fff3cf"))
+    d.rectangle([14, 13, 15, 14], fill=rgba("#fff3cf"))
+    return img
+
+
+def sniper_frame(i):
+    img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    body = rgba("#5a6e8a")
+    hi = rgba("#93a9c4")
+    dk = rgba("#2c3a4e")
+    d.polygon([(8, 23), (12, 10), (16, 23)], fill=dk)
+    d.ellipse([7, 5, 17, 15], fill=body)
+    d.ellipse([9, 6, 15, 11], fill=hi)
+    d.line([(15, 10), (22, 8 + (1 if i else 0))], fill=rgba("#e8d9a8"), width=2)
+    d.point((11, 9), fill=rgba("#ffcf6b"))
+    d.point((14, 9), fill=rgba("#ffcf6b"))
+    return img
+
+
+def charger_frame(i):
+    img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    body = rgba("#e8a8c8")
+    hi = rgba("#ffd3e8")
+    dk = rgba("#8a4a6e")
+    leg = [0, 1][i % 2]
+    d.line([(8, 19), (7 - leg, 23)], fill=dk)
+    d.line([(16, 19), (17 + leg, 23)], fill=dk)
+    d.ellipse([4, 9, 20, 20], fill=body)
+    d.ellipse([7, 10, 16, 16], fill=hi)
+    d.polygon([(17, 11), (22, 13), (17, 15)], fill=dk)
+    d.point((16, 13), fill=rgba("#ffffff"))
+    d.polygon([(10, 8), (12, 3), (14, 8)], fill=hi)
+    return img
+
+
 def gen_enemies():
-    sheet = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", (96, 168), (0, 0, 0, 0))
     for i in range(2):
         sheet.paste(crawler_frame(i), (i * 24, 0))
         sheet.paste(flyer_frame(i), (i * 24, 24))
         sheet.paste(armored_frame(i), (i * 24, 48))
         sheet.paste(hopper_frame(i), (i * 24, 72))
         sheet.paste(spitter_frame(i), ((2 + i) * 24, 72))
+        sheet.paste(lobber_frame(i), (i * 24, 96))
+        sheet.paste(floater_frame(i), ((2 + i) * 24, 96))
+        sheet.paste(bomber_frame(i), (i * 24, 120))
+        sheet.paste(sniper_frame(i), ((2 + i) * 24, 120))
+        sheet.paste(charger_frame(i), (i * 24, 144))
     save(sheet, OUT_CORE, "enemies.png")
 
 
@@ -651,10 +753,34 @@ def prop_grub():
     return img
 
 
+def prop_stag():
+    img = Image.new("RGBA", (32, 48), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    wood = rgba("#6e5136")
+    wood_dk = rgba("#3d2c19")
+    bell = rgba("#ffd58a")
+    hi = rgba("#c8a878")
+    d.rectangle([14, 20, 18, 46], fill=wood_dk)
+    d.rectangle([15, 20, 17, 46], fill=wood)
+    d.rectangle([4, 16, 28, 20], fill=wood)
+    d.rectangle([4, 16, 28, 17], fill=hi)
+    for bx in (9, 16, 23):
+        d.line([(bx, 20), (bx, 24)], fill=wood_dk)
+        d.ellipse([bx - 3, 24, bx + 3, 31], fill=bell)
+        d.point((bx, 27), fill=wood_dk)
+    d.line([(16, 16), (10, 6)], fill=hi, width=2)
+    d.line([(10, 6), (7, 9)], fill=hi, width=1)
+    d.line([(10, 6), (13, 4)], fill=hi, width=1)
+    d.line([(16, 16), (22, 6)], fill=hi, width=2)
+    d.line([(22, 6), (25, 9)], fill=hi, width=1)
+    d.line([(22, 6), (19, 4)], fill=hi, width=1)
+    return img
+
+
 def gen_props():
-    sheet = Image.new("RGBA", (192, 48), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", (224, 48), (0, 0, 0, 0))
     for i, fn in enumerate(
-        (prop_bench, prop_gate, prop_sign, prop_lamp, prop_chest, prop_grub)
+        (prop_bench, prop_gate, prop_sign, prop_lamp, prop_chest, prop_grub, prop_stag)
     ):
         sheet.paste(fn(), (i * 32, 0))
     save(sheet, OUT_CORE, "props.png")
@@ -665,7 +791,7 @@ def gen_props():
 # ---------------------------------------------------------------------------
 def make_tiles(pal, seed, kind):
     rnd = random.Random(seed)
-    img = Image.new("RGBA", (64, 16), (0, 0, 0, 0))
+    img = Image.new("RGBA", (96, 16), (0, 0, 0, 0))
 
     # ---- tile 0: ground top ----
     t0 = Image.new("RGBA", (16, 16), pal["body"])
@@ -764,6 +890,37 @@ def make_tiles(pal, seed, kind):
     for rx in (2, 7, 11):
         d.point((rx, 14), fill=sp["tip"])
     img.paste(t3, (48, 0))
+
+    # ---- tile 4: جدار قابل للكسر ----
+    t4 = Image.new("RGBA", (16, 16), pal["body"])
+    d = ImageDraw.Draw(t4)
+    d.rectangle([0, 0, 15, 0], fill=pal["top_hi"])
+    d.rectangle([0, 1, 15, 2], fill=pal["body_dark"])
+    for _ in range(4):
+        bx = rnd.randint(1, 10)
+        by = rnd.randint(4, 11)
+        d.rectangle([bx, by, bx + rnd.randint(2, 4), by + 1], fill=pal["body_dark"])
+    # شقوق مميزة
+    d.line([(3, 3), (7, 7), (6, 11), (9, 14)], fill=pal["accent"])
+    d.line([(12, 2), (10, 6), (12, 10)], fill=pal["shadow"])
+    d.line([(0, 15), (15, 15)], fill=pal["deep"])
+    img.paste(t4, (64, 0))
+
+    # ---- tile 5: حمض ----
+    t5 = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(t5)
+    d.rectangle([0, 4, 15, 15], fill=rgba("#4d7a2e"))
+    d.rectangle([0, 4, 15, 6], fill=rgba("#8fce54"))
+    d.rectangle([0, 4, 15, 4], fill=rgba("#c8f28a"))
+    for _ in range(5):
+        bx = rnd.randint(1, 13)
+        d.ellipse(
+            [bx, 8 + rnd.randint(0, 4), bx + 2, 10 + rnd.randint(0, 4)],
+            fill=rgba("#b7e878"),
+        )
+    for _ in range(4):
+        d.point((rnd.randint(0, 15), rnd.randint(5, 14)), fill=rgba("#e4ffb0"))
+    img.paste(t5, (80, 0))
     return img
 
 
@@ -815,11 +972,61 @@ PAL_CROSS = {
 }
 
 
+PAL_FUNGAL = {
+    "top_hi": rgba("#c8b8e8"),
+    "top_mid": rgba("#9678b8"),
+    "body": rgba("#5c4a78"),
+    "body_dark": rgba("#453a5c"),
+    "deep": rgba("#322a44"),
+    "shadow": rgba("#201a30"),
+    "speck": rgba("#7a639e"),
+    "accent": rgba("#f0a8c8"),
+    "spikes": {"tip": rgba("#f0d7e8"), "mid": rgba("#a87aa8"), "base": rgba("#5c405e")},
+}
+PAL_FOG = {
+    "top_hi": rgba("#a8d8c8"),
+    "top_mid": rgba("#6fa898"),
+    "body": rgba("#466e66"),
+    "body_dark": rgba("#33524c"),
+    "deep": rgba("#233a36"),
+    "shadow": rgba("#152522"),
+    "speck": rgba("#5d8a7e"),
+    "accent": rgba("#ffe28a"),
+    "spikes": {"tip": rgba("#e4f2e8"), "mid": rgba("#7fa89a"), "base": rgba("#40594f")},
+}
+PAL_CITY = {
+    "top_hi": rgba("#c8d4e8"),
+    "top_mid": rgba("#8fa4c0"),
+    "body": rgba("#5c7492"),
+    "body_dark": rgba("#425670"),
+    "deep": rgba("#2f4057"),
+    "shadow": rgba("#1d2a3a"),
+    "speck": rgba("#7590b0"),
+    "accent": rgba("#8fe6f2"),
+    "spikes": {"tip": rgba("#eef4ff"), "mid": rgba("#93a9c4"), "base": rgba("#46586e")},
+}
+PAL_CRYSTAL = {
+    "top_hi": rgba("#ffd3e8"),
+    "top_mid": rgba("#e88ab8"),
+    "body": rgba("#9a5480"),
+    "body_dark": rgba("#7a4066"),
+    "deep": rgba("#572c4a"),
+    "shadow": rgba("#3a1e32"),
+    "speck": rgba("#c474a4"),
+    "accent": rgba("#c8f28a"),
+    "spikes": {"tip": rgba("#ffeaf6"), "mid": rgba("#d88ab8"), "base": rgba("#7a4a6e")},
+}
+
+
 def gen_tiles():
     save(make_tiles(PAL_TEST, 11, "test"), OUT_TEST, "tiles.png")
     save(make_tiles(PAL_GREEN, 29, "green"), OUT_GREEN, "tiles.png")
     save(make_tiles(PAL_DIRT, 41, "test"), OUT_DIRT, "tiles.png")
     save(make_tiles(PAL_CROSS, 53, "test"), OUT_CROSS, "tiles.png")
+    save(make_tiles(PAL_FUNGAL, 71, "green"), OUT_FUNGAL, "tiles.png")
+    save(make_tiles(PAL_FOG, 83, "green"), OUT_FOG, "tiles.png")
+    save(make_tiles(PAL_CITY, 97, "test"), OUT_CITY, "tiles.png")
+    save(make_tiles(PAL_CRYSTAL, 109, "test"), OUT_CRYSTAL, "tiles.png")
 
 
 # ---------------------------------------------------------------------------
@@ -1241,7 +1448,7 @@ def boss_frame(idx, i):
         d.line([(28, 22 + bob), (44, 14 + bob)], fill=rgba("#e8e3d3"), width=2)
         d.line([(20, 18 + bob), (6, 8 + bob)], fill=rgba("#d8c9a8"), width=1)
         d.line([(6, 8 + bob), (10, 26 + bob)], fill=rgba("#d8c9a8"), width=1)
-    else:  # حامل الطحالب الضخم: خنفساء مدرعة خضراء
+    elif idx == 5:  # حامل الطحالب الضخم: خنفساء مدرعة خضراء
         d.ellipse([6, 18 + bob, 42, 42], fill=rgba("#4c6e46"))
         d.ellipse([10, 20 + bob, 38, 36], fill=rgba("#6fa05e"))
         d.arc([12, 20 + bob, 36, 38 + bob], 180, 360, fill=rgba("#3f5c36"), width=2)
@@ -1251,19 +1458,100 @@ def boss_frame(idx, i):
             d.line([(lx, 38), (lx - 2, 45)], fill=rgba("#2e4429"), width=3)
         d.point((16, 22 + bob), fill=rgba("#b9d6a0"))
         d.point((26, 21 + bob), fill=rgba("#b9d6a0"))
+    elif idx == 6:  # سيدة السرعوف: نحيلة بمخالب
+        d.polygon(
+            [(21, 18 + bob), (17, 40), (29, 40), (27, 18 + bob)], fill=rgba("#6e3a2a")
+        )
+        d.ellipse([20, 7 + bob, 28, 18 + bob], fill=rgba("#a86444"))
+        d.point((22, 12 + bob), fill=rgba("#ffd9e6"))
+        d.point((26, 12 + bob), fill=rgba("#ffd9e6"))
+        d.line([(27, 24 + bob), (40, 14 + bob)], fill=rgba("#e8e3d3"), width=2)
+        d.line([(40, 14 + bob), (44, 20 + bob)], fill=rgba("#e8e3d3"), width=2)
+        d.line([(21, 24 + bob), (8, 16 + bob)], fill=rgba("#c8b898"), width=1)
+        d.arc([4, 6 + bob, 16, 18 + bob], 90, 270, fill=rgba("#e8d9a8"), width=2)
+    elif idx == 7:  # أومو: قنديل ضخم
+        d.pieslice([8, 6 + bob, 40, 40 + bob], 180, 360, fill=rgba("#7fb6d9", 225))
+        d.pieslice([13, 10 + bob, 35, 36 + bob], 180, 360, fill=rgba("#bfe2f2", 230))
+        for tx in (15, 21, 27, 33):
+            d.line([(tx, 26 + bob), (tx - 2, 44)], fill=rgba("#6f9fd8"), width=2)
+        d.point((20, 16 + bob), fill=rgba("#16283f"))
+        d.point((28, 16 + bob), fill=rgba("#16283f"))
+    elif idx == 8:  # سيد الروح: كرة روحية بأجنحة
+        d.ellipse([14, 10 + bob, 34, 34], fill=rgba("#bfe2f2", 200))
+        d.ellipse([18, 14 + bob, 30, 28], fill=rgba("#e8f6ff", 230))
+        for sgn in (-1, 1):
+            pts = [
+                (18 if sgn < 0 else 30, 16 + bob),
+                (24 + sgn * 20, 4 + bob),
+                (24 + sgn * 16, 18 + bob),
+            ]
+            d.polygon(pts, fill=rgba("#7fd6ea", 150))
+        d.point((21, 20 + bob), fill=rgba("#2f6f8a"))
+        d.point((27, 20 + bob), fill=rgba("#2f6f8a"))
+    elif idx == 9:  # محارب الروح: فارس أبيض شبحي
+        d.polygon(
+            [(19, 18 + bob), (15, 42), (31, 42), (28, 18 + bob)], fill=rgba("#cfe3f2")
+        )
+        d.ellipse([19, 6 + bob, 29, 18 + bob], fill=rgba("#eef6fb"))
+        d.point((22, 12 + bob), fill=rgba("#2f6f8a"))
+        d.point((26, 12 + bob), fill=rgba("#2f6f8a"))
+        d.line([(28, 24 + bob), (42, 16 + bob)], fill=rgba("#9fe6f2"), width=2)
+        d.line([(20, 20 + bob), (10, 28 + bob)], fill=rgba("#7fd6ea"), width=1)
+    elif idx == 10:  # فارس الحراس: خوذة مستديرة
+        d.ellipse([12, 14 + bob, 36, 40], fill=rgba("#8fa3b8"))
+        d.rectangle([17, 8 + bob, 31, 18 + bob], fill=rgba("#b9c8d8"))
+        d.rectangle([20, 14 + bob, 28, 16 + bob], fill=rgba("#16283f"))
+        d.line([(32, 22 + bob), (42, 12 + bob)], fill=rgba("#e8e3d3"), width=2)
+        d.arc([18, 18 + bob, 30, 28 + bob], 0, 180, fill=rgba("#54687f"), width=2)
+    elif idx == 11:  # الجامع: حامل جرار
+        d.polygon(
+            [(20, 20 + bob), (16, 44), (30, 44), (28, 20 + bob)], fill=rgba("#3a4a63")
+        )
+        d.ellipse([20, 8 + bob, 29, 19 + bob], fill=rgba("#a9bccf"))
+        d.point((23, 13 + bob), fill=rgba("#ffd58a"))
+        d.point((26, 13 + bob), fill=rgba("#ffd58a"))
+        d.ellipse([6, 26 + bob, 18, 40 + bob], outline=rgba("#e8d9a8"), width=2)
+        d.ellipse([30, 26 + bob, 42, 40 + bob], outline=rgba("#e8d9a8"), width=2)
+    elif idx == 12:  # حارس الكريستال: جسم كريستالي وردي
+        d.polygon(
+            [(24, 4 + bob), (34, 22 + bob), (30, 44), (18, 44), (14, 22 + bob)],
+            fill=rgba("#c86a9a"),
+        )
+        d.polygon(
+            [(24, 8 + bob), (29, 22 + bob), (26, 38), (21, 22 + bob)],
+            fill=rgba("#f0a8c8"),
+        )
+        d.point((21, 20 + bob), fill=rgba("#ffffff"))
+        d.point((27, 20 + bob), fill=rgba("#ffffff"))
+        d.line([(14, 24 + bob), (4, 16 + bob)], fill=rgba("#f0b7d4"), width=2)
+        d.line([(34, 24 + bob), (44, 16 + bob)], fill=rgba("#f0b7d4"), width=2)
+    else:  # الحارس الغاضب: كريستال أكثر توهجًا
+        d.polygon(
+            [(24, 2 + bob), (35, 22 + bob), (31, 46), (17, 46), (13, 22 + bob)],
+            fill=rgba("#e85a8a"),
+        )
+        d.polygon(
+            [(24, 6 + bob), (30, 22 + bob), (27, 40), (20, 22 + bob)],
+            fill=rgba("#ffb7d4"),
+        )
+        d.point((20, 18 + bob), fill=rgba("#ffffff"))
+        d.point((28, 18 + bob), fill=rgba("#ffffff"))
+        d.line([(13, 22 + bob), (2, 12 + bob)], fill=rgba("#ffd3e8"), width=3)
+        d.line([(35, 22 + bob), (46, 12 + bob)], fill=rgba("#ffd3e8"), width=3)
     return img
 
 
 def gen_bosses():
-    sheet = Image.new("RGBA", (288, 96), (0, 0, 0, 0))
-    for idx in range(6):
-        for i in range(2):
-            sheet.paste(boss_frame(idx, i), ((idx * 2 + i) * 48, 0))
+    sheet = Image.new("RGBA", (288, 144), (0, 0, 0, 0))
+    for n in range(28):
+        idx = n // 2
+        i = n % 2
+        sheet.paste(boss_frame(idx, i), ((n % 6) * 48, (n // 6) * 48))
     save(sheet, OUT_CORE, "bosses.png")
 
 
 def gen_charm_icons():
-    sheet = Image.new("RGBA", (160, 16), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", (352, 16), (0, 0, 0, 0))
     cols = [
         "#8fe6f2",
         "#ffd58a",
@@ -1275,8 +1563,20 @@ def gen_charm_icons():
         "#cfe3f2",
         "#e8d9a8",
         "#9fe6f2",
+        "#b7e878",
+        "#f0b7d4",
+        "#ffb454",
+        "#7fd6ea",
+        "#d8c9a8",
+        "#ff9a6c",
+        "#c8a8e8",
+        "#8fe6c8",
+        "#ffd3e8",
+        "#a8c8ff",
+        "#f2d38a",
+        "#e8e3d3",
     ]
-    for idx in range(10):
+    for idx in range(22):
         cell = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
         d = ImageDraw.Draw(cell)
         c = rgba(cols[idx])
@@ -1305,6 +1605,24 @@ def gen_bgs():
     gen_bg_dirt_mid()
     gen_bg_test_far(OUT_CROSS)
     gen_bg_test_mid(OUT_CROSS)
+    # خلفيات المناطق الجديدة: مشتقة من نفس المولّدات ببذور مختلفة عبر إعادة التوجيه
+    gen_bg_test_far(OUT_FOG)
+    gen_bg_test_mid(OUT_FOG)
+    gen_bg_test_far(OUT_CITY)
+    gen_bg_test_mid(OUT_CITY)
+    gen_bg_test_far(OUT_CRYSTAL)
+    gen_bg_green_mid()
+    import shutil
+
+    for name in ("bg_far.png", "bg_mid.png"):
+        shutil.copyfile(os.path.join(OUT_GREEN, name), os.path.join(OUT_FUNGAL, name))
+        shutil.copyfile(
+            os.path.join(OUT_CRYSTAL, "bg_far.png"),
+            os.path.join(OUT_CRYSTAL, "bg_far.png"),
+        ) if False else None
+    shutil.copyfile(
+        os.path.join(OUT_GREEN, "bg_mid.png"), os.path.join(OUT_CRYSTAL, "bg_mid.png")
+    )
 
 
 def main():
