@@ -4,6 +4,7 @@
 يرسم كل شيء برمجياً (لا توجد أي أصول مسحوبة من اللعبة الأصلية).
 المخرجات: dist/assets/core/*.png و dist/assets/areas/*/*.png
 """
+
 import os
 import random
 import math
@@ -13,7 +14,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_CORE = os.path.join(ROOT, "dist", "assets", "core")
 OUT_TEST = os.path.join(ROOT, "dist", "assets", "areas", "test")
 OUT_GREEN = os.path.join(ROOT, "dist", "assets", "areas", "greenpath")
-for d in (OUT_CORE, OUT_TEST, OUT_GREEN):
+OUT_DIRT = os.path.join(ROOT, "dist", "assets", "areas", "dirtmouth")
+OUT_CROSS = os.path.join(ROOT, "dist", "assets", "areas", "crossroads")
+for d in (OUT_CORE, OUT_TEST, OUT_GREEN, OUT_DIRT, OUT_CROSS):
     os.makedirs(d, exist_ok=True)
 
 
@@ -107,7 +110,9 @@ def knight_frame(kind="idle", i=0):
         # front/back legs alternate
         d.rectangle([12 + off, 34, 15 + off, 38], fill=LEG)
         d.rectangle([18 - off, 34, 21 - off, 38], fill=LEG)
-        d.rectangle([12 + off, 38, 15 + off + (1 if off > 0 else 0), 38], fill=rgba("#2b3549"))
+        d.rectangle(
+            [12 + off, 38, 15 + off + (1 if off > 0 else 0), 38], fill=rgba("#2b3549")
+        )
     elif legs_mode == "tuck":
         d.rectangle([12, 33, 15, 36], fill=LEG)
         d.rectangle([18, 33, 21, 36], fill=LEG)
@@ -121,28 +126,88 @@ def knight_frame(kind="idle", i=0):
     # Cloak polygon
     by = bob
     if cloak_mode == "normal":
-        pts = [(11, 20 + by), (6 + sway, 32 + by), (9, 36 + by), (11, 34 + by),
-               (14, 37 + by), (16, 35 + by), (18, 37 + by), (21, 34 + by),
-               (23, 36 + by), (26 + sway, 32 + by), (21, 20 + by)]
+        pts = [
+            (11, 20 + by),
+            (6 + sway, 32 + by),
+            (9, 36 + by),
+            (11, 34 + by),
+            (14, 37 + by),
+            (16, 35 + by),
+            (18, 37 + by),
+            (21, 34 + by),
+            (23, 36 + by),
+            (26 + sway, 32 + by),
+            (21, 20 + by),
+        ]
     elif cloak_mode == "run":
-        pts = [(11, 20 + by), (5 + sway, 31 + by), (8, 35 + by), (11, 33 + by),
-               (14, 36 + by), (16, 34 + by), (18, 36 + by), (21, 33 + by),
-               (24, 35 + by), (27 + sway, 31 + by), (21, 20 + by)]
+        pts = [
+            (11, 20 + by),
+            (5 + sway, 31 + by),
+            (8, 35 + by),
+            (11, 33 + by),
+            (14, 36 + by),
+            (16, 34 + by),
+            (18, 36 + by),
+            (21, 33 + by),
+            (24, 35 + by),
+            (27 + sway, 31 + by),
+            (21, 20 + by),
+        ]
     elif cloak_mode == "narrow":
-        pts = [(11, 20 + by), (8, 30 + by), (10, 34 + by), (12, 33 + by),
-               (15, 36 + by), (17, 33 + by), (20, 34 + by), (22, 30 + by),
-               (21, 20 + by)]
+        pts = [
+            (11, 20 + by),
+            (8, 30 + by),
+            (10, 34 + by),
+            (12, 33 + by),
+            (15, 36 + by),
+            (17, 33 + by),
+            (20, 34 + by),
+            (22, 30 + by),
+            (21, 20 + by),
+        ]
     elif cloak_mode == "flare":
-        pts = [(11, 20 + by), (4, 30 + by), (7, 35 + by), (10, 33 + by),
-               (14, 37 + by), (16, 34 + by), (18, 37 + by), (22, 33 + by),
-               (25, 35 + by), (28, 30 + by), (21, 20 + by)]
+        pts = [
+            (11, 20 + by),
+            (4, 30 + by),
+            (7, 35 + by),
+            (10, 33 + by),
+            (14, 37 + by),
+            (16, 34 + by),
+            (18, 37 + by),
+            (22, 33 + by),
+            (25, 35 + by),
+            (28, 30 + by),
+            (21, 20 + by),
+        ]
     elif cloak_mode == "dash":
-        pts = [(11, 20), (2, 29), (4, 32), (2, 34), (9, 35), (13, 36),
-               (18, 35), (23, 33), (26, 30), (21, 20)]
+        pts = [
+            (11, 20),
+            (2, 29),
+            (4, 32),
+            (2, 34),
+            (9, 35),
+            (13, 36),
+            (18, 35),
+            (23, 33),
+            (26, 30),
+            (21, 20),
+        ]
     elif cloak_mode == "cast":
-        pts = [(11, 20 + by), (6, 32 + by), (9, 36 + by), (11, 34 + by),
-               (14, 37 + by), (16, 35 + by), (18, 37 + by), (21, 34 + by),
-               (23, 36 + by), (26, 31 + by), (27, 28 + by), (22, 27 + by), (21, 20 + by)]
+        pts = [
+            (11, 20 + by),
+            (6, 32 + by),
+            (9, 36 + by),
+            (11, 34 + by),
+            (14, 37 + by),
+            (16, 35 + by),
+            (18, 37 + by),
+            (21, 34 + by),
+            (23, 36 + by),
+            (26, 31 + by),
+            (27, 28 + by),
+            (22, 27 + by),
+            (21, 20 + by),
+        ]
     else:
         pts = []
     if pts:
@@ -150,8 +215,12 @@ def knight_frame(kind="idle", i=0):
 
     # Cloak highlights & shadow
     if cloak_mode not in ("dash",):
-        d.polygon([(19, 21 + by), (24, 31 + by), (21, 34 + by), (17, 24 + by)], fill=CLOAK_HI)
-        d.polygon([(11, 21 + by), (7, 31 + by), (9, 34 + by), (13, 24 + by)], fill=CLOAK_DK)
+        d.polygon(
+            [(19, 21 + by), (24, 31 + by), (21, 34 + by), (17, 24 + by)], fill=CLOAK_HI
+        )
+        d.polygon(
+            [(11, 21 + by), (7, 31 + by), (9, 34 + by), (13, 24 + by)], fill=CLOAK_DK
+        )
         if cloak_mode == "cast":
             d.rectangle([25, 26 + by, 28, 28 + by], fill=MASK_SH)
             d.point((29, 27 + by), fill=MASK)
@@ -167,10 +236,22 @@ def knight_frame(kind="idle", i=0):
     hx = cx + head_dx
     hy = 14 + head_dy
     # Horns
-    left_horn = [(hx - 6, hy - 3), (hx - 7, hy - 8), (hx - 5, hy - 11), (hx - 3, hy - 11),
-                 (hx - 3, hy - 7), (hx - 2, hy - 4)]
-    right_horn = [(hx + 6, hy - 3), (hx + 7, hy - 8), (hx + 5, hy - 11), (hx + 3, hy - 11),
-                  (hx + 3, hy - 7), (hx + 2, hy - 4)]
+    left_horn = [
+        (hx - 6, hy - 3),
+        (hx - 7, hy - 8),
+        (hx - 5, hy - 11),
+        (hx - 3, hy - 11),
+        (hx - 3, hy - 7),
+        (hx - 2, hy - 4),
+    ]
+    right_horn = [
+        (hx + 6, hy - 3),
+        (hx + 7, hy - 8),
+        (hx + 5, hy - 11),
+        (hx + 3, hy - 11),
+        (hx + 3, hy - 7),
+        (hx + 2, hy - 4),
+    ]
     d.polygon(left_horn, fill=MASK)
     d.polygon(right_horn, fill=MASK)
     d.line([(hx - 5, hy - 11), (hx - 7, hy - 8)], fill=MASK_SH)
@@ -211,11 +292,24 @@ def gen_knight():
     frames = {}
     layout = [
         # (row, col, kind, index)
-        (0, 0, "idle", 0), (0, 1, "idle", 1), (0, 2, "idle", 2), (0, 3, "idle", 3),
-        (1, 0, "run", 0), (1, 1, "run", 1), (1, 2, "run", 2),
-        (1, 3, "run", 3), (1, 4, "run", 4), (1, 5, "run", 5),
-        (2, 0, "jump", 0), (2, 1, "fall", 0), (2, 2, "dash", 0), (2, 3, "hurt", 0),
-        (2, 4, "focus", 0), (2, 5, "focus", 1), (2, 6, "cast", 0), (2, 7, "cast", 1),
+        (0, 0, "idle", 0),
+        (0, 1, "idle", 1),
+        (0, 2, "idle", 2),
+        (0, 3, "idle", 3),
+        (1, 0, "run", 0),
+        (1, 1, "run", 1),
+        (1, 2, "run", 2),
+        (1, 3, "run", 3),
+        (1, 4, "run", 4),
+        (1, 5, "run", 5),
+        (2, 0, "jump", 0),
+        (2, 1, "fall", 0),
+        (2, 2, "dash", 0),
+        (2, 3, "hurt", 0),
+        (2, 4, "focus", 0),
+        (2, 5, "focus", 1),
+        (2, 6, "cast", 0),
+        (2, 7, "cast", 1),
     ]
     for r, c, kind, i in layout:
         sheet.paste(knight_frame(kind, i), (c * cw, r * ch))
@@ -237,7 +331,9 @@ def crawler_frame(i):
     off = [0, 1][i % 2]
     for k, lx in enumerate((6, 10, 15)):
         d.line([(lx, 18), (lx - 2 + (off if k % 2 == 0 else 1 - off), 22)], fill=leg)
-        d.line([(lx + 1, 18), (lx + 3 - (off if k % 2 == 0 else 1 - off), 22)], fill=leg)
+        d.line(
+            [(lx + 1, 18), (lx + 3 - (off if k % 2 == 0 else 1 - off), 22)], fill=leg
+        )
     # body / shell
     d.ellipse([4, 10, 19, 20], fill=shell_sh)
     d.ellipse([5, 9, 18, 18], fill=shell)
@@ -289,11 +385,68 @@ def flyer_frame(i):
     return img
 
 
+def armored_frame(i):
+    img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    plate = rgba("#8fa3b8")
+    plate_dk = rgba("#54687f")
+    trim = rgba("#e8d9a8")
+    off = [0, 1][i % 2]
+    for lx in (7, 12, 16):
+        d.line([(lx, 19), (lx - 1 + off, 23)], fill=rgba("#151c29"))
+    d.rounded_rectangle([5, 7, 19, 20], radius=5, fill=plate)
+    d.rounded_rectangle([6, 8, 18, 15], radius=4, fill=rgba("#b7c8d8"))
+    d.rectangle([5, 14, 19, 16], fill=plate_dk)
+    for px in (10, 14):
+        d.rectangle([px, 16, px + 1, 18], fill=trim)
+    d.rectangle([17, 11, 19, 13], fill=rgba("#ffb454"))
+    d.arc([7, 8, 17, 18], 180, 360, fill=trim, width=1)
+    return img
+
+
+def hopper_frame(i):
+    img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    body = rgba("#7fa86b")
+    hi = rgba("#b9d6a0")
+    dk = rgba("#3f5c36")
+    crouch = 2 if i % 2 == 0 else 0
+    d.ellipse([5, 11 + crouch, 19, 20], fill=dk)
+    d.ellipse([6, 10 + crouch, 18, 19], fill=body)
+    d.ellipse([8, 10 + crouch, 15, 15], fill=hi)
+    d.line([(4, 18), (2, 22)], fill=dk, width=2)
+    d.line([(19, 18), (22, 21)], fill=dk, width=2)
+    d.point((18, 13 + crouch), fill=rgba("#ffe28a"))
+    d.rectangle([17, 12 + crouch, 18, 13 + crouch], fill=rgba("#ffe28a"))
+    return img
+
+
+def spitter_frame(i):
+    img = Image.new("RGBA", (24, 24), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    stalk = rgba("#6fae7e")
+    bulb = rgba("#c97b9a")
+    bulb_hi = rgba("#f0b7cc")
+    mouth = rgba("#5b2438")
+    sway = [-1, 1][i % 2]
+    d.polygon([(9, 23), (12, 12), (15, 23)], fill=stalk)
+    d.line([(12, 20), (8, 14)], fill=stalk)
+    d.line([(12, 20), (16, 15)], fill=stalk)
+    d.ellipse([7 + sway, 5, 17 + sway, 14], fill=bulb)
+    d.ellipse([9 + sway, 6, 14 + sway, 10], fill=bulb_hi)
+    d.ellipse([13 + sway, 10, 18 + sway, 13], fill=mouth)
+    d.point((14 + sway, 11), fill=rgba("#ffd9e6"))
+    return img
+
+
 def gen_enemies():
-    sheet = Image.new("RGBA", (96, 48), (0, 0, 0, 0))
+    sheet = Image.new("RGBA", (96, 96), (0, 0, 0, 0))
     for i in range(2):
         sheet.paste(crawler_frame(i), (i * 24, 0))
-        sheet.paste(flyer_frame(i), ((4 + i) * 24, 24))
+        sheet.paste(flyer_frame(i), (i * 24, 24))
+        sheet.paste(armored_frame(i), (i * 24, 48))
+        sheet.paste(hopper_frame(i), (i * 24, 72))
+        sheet.paste(spitter_frame(i), ((2 + i) * 24, 72))
     save(sheet, OUT_CORE, "enemies.png")
 
 
@@ -460,9 +613,49 @@ def prop_lamp():
     return img
 
 
+def prop_chest():
+    img = Image.new("RGBA", (32, 48), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    wood = rgba("#7a5a38")
+    wood_hi = rgba("#a8834f")
+    iron = rgba("#39485e")
+    glow = rgba("#ffd58a")
+    d.rectangle([4, 26, 28, 44], fill=wood)
+    d.arc([4, 14, 28, 30], 180, 360, fill=wood_hi, width=3)
+    d.rectangle([4, 26, 28, 29], fill=wood_hi)
+    for bx in (8, 22):
+        d.rectangle([bx, 18, bx + 3, 44], fill=iron)
+    d.rectangle([14, 30, 18, 36], fill=iron)
+    d.point((16, 33), fill=glow)
+    d.rectangle([2, 43, 30, 45], fill=rgba("#3d2c19"))
+    return img
+
+
+def prop_grub():
+    img = Image.new("RGBA", (32, 48), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    body = rgba("#e8e3d3")
+    hi = rgba("#fffdf2")
+    dk = rgba("#a9a37f")
+    d.ellipse([9, 24, 23, 38], fill=dk)
+    d.ellipse([10, 23, 22, 37], fill=body)
+    for yy in (27, 31, 34):
+        d.arc([11, yy - 3, 21, yy + 3], 0, 180, fill=dk, width=1)
+    d.ellipse([12, 25, 15, 28], fill=hi)
+    d.point((14, 30), fill=rgba("#151a24"))
+    d.point((18, 30), fill=rgba("#151a24"))
+    d.line([(10, 20), (8, 14)], fill=dk)
+    d.line([(22, 20), (24, 14)], fill=dk)
+    d.point((8, 14), fill=hi)
+    d.point((24, 14), fill=hi)
+    return img
+
+
 def gen_props():
-    sheet = Image.new("RGBA", (128, 48), (0, 0, 0, 0))
-    for i, fn in enumerate((prop_bench, prop_gate, prop_sign, prop_lamp)):
+    sheet = Image.new("RGBA", (192, 48), (0, 0, 0, 0))
+    for i, fn in enumerate(
+        (prop_bench, prop_gate, prop_sign, prop_lamp, prop_chest, prop_grub)
+    ):
         sheet.paste(fn(), (i * 32, 0))
     save(sheet, OUT_CORE, "props.png")
 
@@ -575,22 +768,58 @@ def make_tiles(pal, seed, kind):
 
 
 PAL_TEST = {
-    "top_hi": rgba("#b5c8da"), "top_mid": rgba("#8398b2"), "body": rgba("#536780"),
-    "body_dark": rgba("#3a4c64"), "deep": rgba("#27374c"), "shadow": rgba("#182534"),
-    "speck": rgba("#6a829d"), "accent": rgba("#f0b85a"),
+    "top_hi": rgba("#b5c8da"),
+    "top_mid": rgba("#8398b2"),
+    "body": rgba("#536780"),
+    "body_dark": rgba("#3a4c64"),
+    "deep": rgba("#27374c"),
+    "shadow": rgba("#182534"),
+    "speck": rgba("#6a829d"),
+    "accent": rgba("#f0b85a"),
     "spikes": {"tip": rgba("#e4edf6"), "mid": rgba("#7f95b0"), "base": rgba("#3b4c63")},
 }
 PAL_GREEN = {
-    "top_hi": rgba("#bde281"), "top_mid": rgba("#82b95c"), "body": rgba("#4c8758"),
-    "body_dark": rgba("#356849"), "deep": rgba("#234b3a"), "shadow": rgba("#153325"),
-    "speck": rgba("#6fa76b"), "accent": rgba("#f3a7c8"),
+    "top_hi": rgba("#bde281"),
+    "top_mid": rgba("#82b95c"),
+    "body": rgba("#4c8758"),
+    "body_dark": rgba("#356849"),
+    "deep": rgba("#234b3a"),
+    "shadow": rgba("#153325"),
+    "speck": rgba("#6fa76b"),
+    "accent": rgba("#f3a7c8"),
     "spikes": {"tip": rgba("#f3d7c6"), "mid": rgba("#b8624a"), "base": rgba("#5b3529")},
+}
+
+
+PAL_DIRT = {
+    "top_hi": rgba("#cbb99a"),
+    "top_mid": rgba("#9c8a6b"),
+    "body": rgba("#6f6152"),
+    "body_dark": rgba("#51463a"),
+    "deep": rgba("#38302a"),
+    "shadow": rgba("#241f1a"),
+    "speck": rgba("#857563"),
+    "accent": rgba("#f0b85a"),
+    "spikes": {"tip": rgba("#e9e2d0"), "mid": rgba("#9b8a72"), "base": rgba("#57493a")},
+}
+PAL_CROSS = {
+    "top_hi": rgba("#aebfd6"),
+    "top_mid": rgba("#7d93b2"),
+    "body": rgba("#4f6682"),
+    "body_dark": rgba("#374c64"),
+    "deep": rgba("#26374c"),
+    "shadow": rgba("#182534"),
+    "speck": rgba("#5f7a9c"),
+    "accent": rgba("#8fe6f2"),
+    "spikes": {"tip": rgba("#e4edf6"), "mid": rgba("#7f95b0"), "base": rgba("#3b4c63")},
 }
 
 
 def gen_tiles():
     save(make_tiles(PAL_TEST, 11, "test"), OUT_TEST, "tiles.png")
     save(make_tiles(PAL_GREEN, 29, "green"), OUT_GREEN, "tiles.png")
+    save(make_tiles(PAL_DIRT, 41, "test"), OUT_DIRT, "tiles.png")
+    save(make_tiles(PAL_CROSS, 53, "test"), OUT_CROSS, "tiles.png")
 
 
 # ---------------------------------------------------------------------------
@@ -605,12 +834,15 @@ def wrap_x(draw_fn, x, w=W):
         draw_fn(x + dx)
 
 
-def gen_bg_test_far():
+def gen_bg_test_far(out=None):
+    out = out or OUT_TEST
     rnd = random.Random(101)
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
     # distant cavern wall silhouettes
-    for layer, (col, base) in enumerate(((rgba("#101d33"), 190), (rgba("#0d182b"), 214))):
+    for layer, (col, base) in enumerate(
+        ((rgba("#101d33"), 190), (rgba("#0d182b"), 214))
+    ):
         # rolling top silhouette (stalactite-like hanging masses)
         pts = [(0, H)]
         x = 0
@@ -632,20 +864,32 @@ def gen_bg_test_far():
         sw = rnd.randint(4, 10)
         sl = rnd.randint(18, 62)
         col = rgba("#142339", 230)
-        wrap_x(lambda ox, sx=sx, sw=sw, sl=sl: d.polygon(
-            [(sx + ox - sw, 0), (sx + ox + sw, 0), (sx + ox, sl)], fill=col), 0)
+        wrap_x(
+            lambda ox, sx=sx, sw=sw, sl=sl: d.polygon(
+                [(sx + ox - sw, 0), (sx + ox + sw, 0), (sx + ox, sl)], fill=col
+            ),
+            0,
+        )
     # distant glowing spores / crystals
     for _ in range(46):
         gx = rnd.randint(0, W - 1)
         gy = rnd.randint(40, 230)
-        c = rnd.choice([rgba("#2f5d7a", 190), rgba("#3f7896", 170), rgba("#26506b", 200)])
+        c = rnd.choice(
+            [rgba("#2f5d7a", 190), rgba("#3f7896", 170), rgba("#26506b", 200)]
+        )
         wrap_x(lambda ox, gx=gx, gy=gy, c=c: d.point((gx + ox, gy), fill=c), 0)
         if rnd.random() < 0.25:
-            wrap_x(lambda ox, gx=gx, gy=gy, c=c: d.rectangle([gx + ox, gy, gx + ox, gy + 2], fill=c), 0)
-    save(img, OUT_TEST, "bg_far.png")
+            wrap_x(
+                lambda ox, gx=gx, gy=gy, c=c: d.rectangle(
+                    [gx + ox, gy, gx + ox, gy + 2], fill=c
+                ),
+                0,
+            )
+    save(img, out, "bg_far.png")
 
 
-def gen_bg_test_mid():
+def gen_bg_test_mid(out=None):
+    out = out or OUT_TEST
     rnd = random.Random(202)
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
@@ -656,6 +900,7 @@ def gen_bg_test_mid():
         w = rnd.randint(26, 40)
         h_top = rnd.randint(10, 40)
         top = h_top
+
         def pillar(ox, px=px, w=w, top=top):
             d.rectangle([px + ox, top, px + ox + w, H], fill=col)
             d.rectangle([px + ox, top, px + ox + w // 3, H], fill=col_hi)
@@ -664,34 +909,49 @@ def gen_bg_test_mid():
             d.rectangle([px + ox - 3, top + 8, px + ox + w + 3, top + 12], fill=col_hi)
             # broken edges
             d.rectangle([px + ox - 6, top, px + ox - 2, top + 22], fill=col)
+
         wrap_x(pillar, 0)
     # ruined arches
     for ax in (140, 330):
+
         def arch(ox, ax=ax):
             d.arc([ax - 46 + ox, 40, ax + 46 + ox, 150], 180, 360, fill=col, width=10)
             d.line([(ax - 46 + ox, 90), (ax - 46 + ox, 170)], fill=col, width=10)
             d.line([(ax + 46 + ox, 90), (ax + 46 + ox, 150)], fill=col, width=10)
             d.arc([ax - 38 + ox, 46, ax + 38 + ox, 134], 190, 280, fill=col_hi, width=2)
+
         wrap_x(arch, 0)
     # hanging chains / vines
     for cx in (110, 205, 300, 455):
         ln = rnd.randint(30, 80)
+
         def chain(ox, cx=cx, ln=ln):
             for yy in range(0, ln, 6):
                 d.rectangle([cx + ox, yy, cx + ox + 1, yy + 3], fill=rgba("#2c4767"))
+
         wrap_x(chain, 0)
     # lantern glows
     for lx, ly in ((70, 96), (260, 70), (418, 108)):
         for r, a in ((16, 18), (9, 32), (4, 70)):
+
             def glow(ox, lx=lx, ly=ly, r=r, a=a):
-                d.ellipse([lx - r + ox, ly - r, lx + r + ox, ly + r], fill=rgba("#f2b35c", a))
+                d.ellipse(
+                    [lx - r + ox, ly - r, lx + r + ox, ly + r], fill=rgba("#f2b35c", a)
+                )
+
             wrap_x(glow, 0)
+
         def lamp(ox, lx=lx, ly=ly):
-            d.rectangle([lx - 2 + ox, ly - 3, lx + 2 + ox, ly + 3], fill=rgba("#ffdca0", 235))
-            d.rectangle([lx - 3 + ox, ly - 4, lx + 3 + ox, ly - 3], fill=rgba("#35496a"))
+            d.rectangle(
+                [lx - 2 + ox, ly - 3, lx + 2 + ox, ly + 3], fill=rgba("#ffdca0", 235)
+            )
+            d.rectangle(
+                [lx - 3 + ox, ly - 4, lx + 3 + ox, ly - 3], fill=rgba("#35496a")
+            )
             d.line([(lx + ox, ly - 12), (lx + ox, ly - 4)], fill=rgba("#35496a"))
+
         wrap_x(lamp, 0)
-    save(img, OUT_TEST, "bg_mid.png")
+    save(img, out, "bg_mid.png")
 
 
 def leaf_polygon(cx, cy, length, angle, width):
@@ -727,21 +987,33 @@ def gen_bg_green_far():
         width = rnd.randint(26, 54)
         col = rnd.choice([rgba("#0e2c2a"), rgba("#123630"), rgba("#0c2526")])
         poly = leaf_polygon(cx, cy, length, angle, width)
-        wrap_x(lambda ox, poly=poly, col=col: d.polygon([(px + ox, py) for px, py in poly], fill=col), 0)
+        wrap_x(
+            lambda ox, poly=poly, col=col: d.polygon(
+                [(px + ox, py) for px, py in poly], fill=col
+            ),
+            0,
+        )
     # curved vine strokes
     for _ in range(8):
         vx = rnd.randint(0, W - 1)
         amp = rnd.randint(20, 50)
         ph = rnd.uniform(0, 6.28)
+
         def vine(ox, vx=vx, amp=amp, ph=ph):
-            pts = [(vx + ox + math.sin(yy / 34.0 + ph) * amp * 0.3, yy) for yy in range(0, H, 6)]
+            pts = [
+                (vx + ox + math.sin(yy / 34.0 + ph) * amp * 0.3, yy)
+                for yy in range(0, H, 6)
+            ]
             d.line(pts, fill=rgba("#164039"), width=rnd.choice([2, 3]))
+
         wrap_x(vine, 0)
     # glowing spores
     for _ in range(54):
         gx = rnd.randint(0, W - 1)
         gy = rnd.randint(30, 240)
-        c = rnd.choice([rgba("#7fe3c9", 150), rgba("#e6a6c8", 150), rgba("#a7d98a", 130)])
+        c = rnd.choice(
+            [rgba("#7fe3c9", 150), rgba("#e6a6c8", 150), rgba("#a7d98a", 130)]
+        )
         wrap_x(lambda ox, gx=gx, gy=gy, c=c: d.point((gx + ox, gy), fill=c), 0)
     save(img, OUT_GREEN, "bg_far.png")
 
@@ -753,15 +1025,43 @@ def gen_bg_green_mid():
     # tree trunks
     for tx in (40, 190, 360):
         tw = rnd.randint(22, 32)
+
         def trunk(ox, tx=tx, tw=tw):
-            d.polygon([(tx - tw // 2 + ox, H), (tx - tw // 2 + 8 + ox, 60), (tx + ox - 2, 30),
-                       (tx + ox + 4, 30), (tx + tw // 2 - 6 + ox, 60), (tx + tw // 2 + ox, H)],
-                      fill=rgba("#1c4a3f"))
-            d.line([(tx - tw // 4 + ox, 70), (tx - tw // 3 + ox, H)], fill=rgba("#256050"))
-            d.line([(tx + tw // 4 + ox, 90), (tx + tw // 3 + ox, H)], fill=rgba("#143a33"))
+            d.polygon(
+                [
+                    (tx - tw // 2 + ox, H),
+                    (tx - tw // 2 + 8 + ox, 60),
+                    (tx + ox - 2, 30),
+                    (tx + ox + 4, 30),
+                    (tx + tw // 2 - 6 + ox, 60),
+                    (tx + tw // 2 + ox, H),
+                ],
+                fill=rgba("#1c4a3f"),
+            )
+            d.line(
+                [(tx - tw // 4 + ox, 70), (tx - tw // 3 + ox, H)], fill=rgba("#256050")
+            )
+            d.line(
+                [(tx + tw // 4 + ox, 90), (tx + tw // 3 + ox, H)], fill=rgba("#143a33")
+            )
             # root flare
-            d.polygon([(tx - tw // 2 + ox, H), (tx - tw + ox, H), (tx - tw // 2 + 4 + ox, H - 22)], fill=rgba("#1c4a3f"))
-            d.polygon([(tx + tw // 2 + ox, H), (tx + tw + ox, H), (tx + tw // 2 - 4 + ox, H - 22)], fill=rgba("#1c4a3f"))
+            d.polygon(
+                [
+                    (tx - tw // 2 + ox, H),
+                    (tx - tw + ox, H),
+                    (tx - tw // 2 + 4 + ox, H - 22),
+                ],
+                fill=rgba("#1c4a3f"),
+            )
+            d.polygon(
+                [
+                    (tx + tw // 2 + ox, H),
+                    (tx + tw + ox, H),
+                    (tx + tw // 2 - 4 + ox, H - 22),
+                ],
+                fill=rgba("#1c4a3f"),
+            )
+
         wrap_x(trunk, 0)
     # big foreground leaves
     for _ in range(18):
@@ -774,19 +1074,226 @@ def gen_bg_green_mid():
         width = rnd.randint(18, 34)
         col = rnd.choice([rgba("#1f5a45"), rgba("#27684f"), rgba("#184a3c")])
         poly = leaf_polygon(cx, cy, length, angle, width)
-        wrap_x(lambda ox, poly=poly, col=col: d.polygon([(px + ox, py) for px, py in poly], fill=col), 0)
+        wrap_x(
+            lambda ox, poly=poly, col=col: d.polygon(
+                [(px + ox, py) for px, py in poly], fill=col
+            ),
+            0,
+        )
         midx = cx + math.cos(angle) * length * 0.8
         midy = cy + math.sin(angle) * length * 0.8
-        wrap_x(lambda ox, cx=cx, cy=cy, midx=midx, midy=midy: d.line(
-            [(cx + ox, cy), (midx + ox, midy)], fill=rgba("#3a8a63")), 0)
+        wrap_x(
+            lambda ox, cx=cx, cy=cy, midx=midx, midy=midy: d.line(
+                [(cx + ox, cy), (midx + ox, midy)], fill=rgba("#3a8a63")
+            ),
+            0,
+        )
     # pink blossoms
     for _ in range(22):
         bx = rnd.randint(0, W - 1)
         by = rnd.randint(20, 170)
-        c = rnd.choice([rgba("#f3a7c8", 230), rgba("#ffd0e2", 220), rgba("#e58bb4", 220)])
-        wrap_x(lambda ox, bx=bx, by=by, c=c: (d.rectangle([bx - 1 + ox, by, bx + 1 + ox, by + 1], fill=c),
-                                               d.point((bx + ox, by - 1), fill=c)), 0)
+        c = rnd.choice(
+            [rgba("#f3a7c8", 230), rgba("#ffd0e2", 220), rgba("#e58bb4", 220)]
+        )
+        wrap_x(
+            lambda ox, bx=bx, by=by, c=c: (
+                d.rectangle([bx - 1 + ox, by, bx + 1 + ox, by + 1], fill=c),
+                d.point((bx + ox, by - 1), fill=c),
+            ),
+            0,
+        )
     save(img, OUT_GREEN, "bg_mid.png")
+
+
+def gen_bg_dirt_far():
+    rnd = random.Random(707)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for _ in range(40):
+        gx, gy = rnd.randint(0, W - 1), rnd.randint(20, 150)
+        c = rnd.choice([rgba("#3a3f4d", 160), rgba("#464a55", 140)])
+        wrap_x(lambda ox, gx=gx, gy=gy, c=c: d.point((gx + ox, gy), fill=c), 0)
+
+    def roofs(ox):
+        x = -10
+        while x < W:
+            w = rnd.randint(46, 84)
+            h = rnd.randint(58, 108)
+            base = 232
+            d.rectangle([x + ox, base - h, x + w + ox, base], fill=rgba("#232936"))
+            d.polygon(
+                [
+                    (x - 4 + ox, base - h),
+                    (x + w // 2 + ox, base - h - 18),
+                    (x + w + 4 + ox, base - h),
+                ],
+                fill=rgba("#1a2029"),
+            )
+            x += w + 8
+
+    wrap_x(roofs, 0)
+    save(img, OUT_DIRT, "bg_far.png")
+
+
+def gen_bg_dirt_mid():
+    rnd = random.Random(808)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for hx in (30, 210, 380):
+        w = rnd.randint(84, 110)
+        h = rnd.randint(90, 130)
+        base = 252
+
+        def house(ox, hx=hx, w=w, h=h, base=base):
+            d.rectangle([hx + ox, base - h, hx + w + ox, base], fill=rgba("#171d29"))
+            d.polygon(
+                [
+                    (hx - 8 + ox, base - h),
+                    (hx + w // 2 + ox, base - h - 26),
+                    (hx + w + 8 + ox, base - h),
+                ],
+                fill=rgba("#11161f"),
+            )
+            d.rectangle(
+                [hx + w // 2 - 9 + ox, base - 34, hx + w // 2 + 9 + ox, base],
+                fill=rgba("#0b0f16"),
+            )
+            for wy in range(base - h + 14, base - 44, 24):
+                for wx in (hx + 14, hx + w - 26):
+                    d.rectangle(
+                        [wx + ox, wy, wx + 12 + ox, wy + 14], fill=rgba("#f2b35c", 150)
+                    )
+
+        wrap_x(house, 0)
+    for lx in (120, 300, 460):
+
+        def lamp(ox, lx=lx):
+            d.rectangle([lx + ox, 168, lx + 2 + ox, 252], fill=rgba("#0d1219"))
+            d.ellipse([lx - 6 + ox, 156, lx + 10 + ox, 172], fill=rgba("#f2b35c", 60))
+            d.rectangle([lx - 2 + ox, 160, lx + 4 + ox, 168], fill=rgba("#ffdca0", 220))
+
+        wrap_x(lamp, 0)
+    save(img, OUT_DIRT, "bg_mid.png")
+
+
+# ---------------------------------------------------------------------------
+# 7) الزعماء — خلية 48×48، 6 أعمدة × 2 صفوف (إطار لكل زعيم ×2)
+# ---------------------------------------------------------------------------
+def boss_frame(idx, i):
+    img = Image.new("RGBA", (48, 48), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    bob = [0, 1][i % 2]
+    if idx == 0:  # الفارس الزائف: مدرّع ضخم بمطرقة
+        d.ellipse([12, 16 + bob, 36, 42], fill=rgba("#8fa3b8"))
+        d.ellipse([15, 18 + bob, 33, 32], fill=rgba("#b9c8d8"))
+        d.rectangle([16, 6 + bob, 32, 18 + bob], fill=rgba("#6d8299"))
+        d.rectangle([20, 12 + bob, 28, 14 + bob], fill=rgba("#ffb454"))
+        d.line([(34, 20 + bob), (44, 10 + bob)], fill=rgba("#7a5a38"), width=3)
+        d.rectangle([38, 4 + bob, 47, 13 + bob], fill=rgba("#54687f"))
+    elif idx == 1:  # أم الجروز: ذبابة ضخمة
+        for sgn in (-1, 1):
+            pts = [
+                (24, 20),
+                (24 + sgn * 20, 6 + bob),
+                (24 + sgn * 22, 16),
+                (24 + sgn * 8, 24),
+            ]
+            d.polygon(pts, fill=rgba("#bfe2e6", 200))
+        d.ellipse([14, 14 + bob, 34, 36], fill=rgba("#2f777c"))
+        d.ellipse([18, 16 + bob, 30, 26], fill=rgba("#55a4a4"))
+        d.rectangle([21, 30 + bob, 27, 38 + bob], fill=rgba("#9cf0da"))
+        d.point((20, 18 + bob), fill=rgba("#ffcf6b"))
+        d.point((28, 18 + bob), fill=rgba("#ffcf6b"))
+    elif idx == 2:  # المفترس الكئيب: وحش أرضي
+        d.ellipse([8, 22 + bob, 40, 44], fill=rgba("#5c6e4e"))
+        d.ellipse([11, 24 + bob, 37, 38], fill=rgba("#7fa86b"))
+        d.ellipse([14, 16 + bob, 34, 30], fill=rgba("#8fb77c"))
+        d.point((20, 20 + bob), fill=rgba("#ffd9e6"))
+        d.point((28, 20 + bob), fill=rgba("#ffd9e6"))
+        d.arc([18, 26 + bob, 30, 34 + bob], 20, 160, fill=rgba("#2e3d26"), width=2)
+        for lx in (12, 34):
+            d.line([(lx, 40), (lx - 3, 46)], fill=rgba("#3f5c36"), width=3)
+    elif idx == 3:  # ملك الذباب المنتقم: ذبابة حمراء متوجة
+        for sgn in (-1, 1):
+            pts = [
+                (24, 18),
+                (24 + sgn * 18, 4 + bob),
+                (24 + sgn * 18, 14),
+                (24 + sgn * 7, 22),
+            ]
+            d.polygon(pts, fill=rgba("#e8b7b0", 210))
+        d.ellipse([16, 14 + bob, 32, 34], fill=rgba("#9a4a3a"))
+        d.ellipse([19, 16 + bob, 29, 24], fill=rgba("#c46a52"))
+        for tx in (19, 24, 29):
+            d.polygon(
+                [(tx - 2, 12 + bob), (tx, 6 + bob), (tx + 2, 12 + bob)],
+                fill=rgba("#ffd58a"),
+            )
+        d.point((21, 19 + bob), fill=rgba("#ffe28a"))
+        d.point((27, 19 + bob), fill=rgba("#ffe28a"))
+    elif idx == 4:  # هورنت: نحيفة حمراء برمح وخيوط
+        d.polygon(
+            [(20, 16 + bob), (16, 38), (28, 38), (26, 16 + bob)], fill=rgba("#7e2430")
+        )
+        d.ellipse([19, 6 + bob, 29, 17 + bob], fill=rgba("#a83a44"))
+        d.point((22, 11 + bob), fill=rgba("#ffd9e6"))
+        d.point((26, 11 + bob), fill=rgba("#ffd9e6"))
+        d.line([(28, 22 + bob), (44, 14 + bob)], fill=rgba("#e8e3d3"), width=2)
+        d.line([(20, 18 + bob), (6, 8 + bob)], fill=rgba("#d8c9a8"), width=1)
+        d.line([(6, 8 + bob), (10, 26 + bob)], fill=rgba("#d8c9a8"), width=1)
+    else:  # حامل الطحالب الضخم: خنفساء مدرعة خضراء
+        d.ellipse([6, 18 + bob, 42, 42], fill=rgba("#4c6e46"))
+        d.ellipse([10, 20 + bob, 38, 36], fill=rgba("#6fa05e"))
+        d.arc([12, 20 + bob, 36, 38 + bob], 180, 360, fill=rgba("#3f5c36"), width=2)
+        d.ellipse([36, 22 + bob, 45, 32 + bob], fill=rgba("#5c8452"))
+        d.point((41, 26 + bob), fill=rgba("#ffb454"))
+        for lx in (12, 24, 36):
+            d.line([(lx, 38), (lx - 2, 45)], fill=rgba("#2e4429"), width=3)
+        d.point((16, 22 + bob), fill=rgba("#b9d6a0"))
+        d.point((26, 21 + bob), fill=rgba("#b9d6a0"))
+    return img
+
+
+def gen_bosses():
+    sheet = Image.new("RGBA", (288, 96), (0, 0, 0, 0))
+    for idx in range(6):
+        for i in range(2):
+            sheet.paste(boss_frame(idx, i), ((idx * 2 + i) * 48, 0))
+    save(sheet, OUT_CORE, "bosses.png")
+
+
+def gen_charm_icons():
+    sheet = Image.new("RGBA", (160, 16), (0, 0, 0, 0))
+    cols = [
+        "#8fe6f2",
+        "#ffd58a",
+        "#b9c8d8",
+        "#ff8a8a",
+        "#7fe0f0",
+        "#a7d98a",
+        "#f3a7c8",
+        "#cfe3f2",
+        "#e8d9a8",
+        "#9fe6f2",
+    ]
+    for idx in range(10):
+        cell = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+        d = ImageDraw.Draw(cell)
+        c = rgba(cols[idx])
+        cx, cy = 8, 8
+        if idx % 3 == 0:
+            d.ellipse([cx - 5, cy - 5, cx + 5, cy + 5], outline=c, width=2)
+            d.point((cx, cy), fill=c)
+        elif idx % 3 == 1:
+            d.line([(cx - 5, cy + 5), (cx, cy - 6), (cx + 5, cy + 5)], fill=c, width=2)
+            d.line([(cx, cy - 6), (cx, cy + 4)], fill=c)
+        else:
+            d.rectangle([cx - 4, cy - 4, cx + 4, cy + 4], outline=c, width=2)
+            d.point((cx, cy - 6), fill=c)
+            d.point((cx - 6, cy), fill=c)
+            d.point((cx + 6, cy), fill=c)
+        sheet.paste(cell, (idx * 16, 0))
+    save(sheet, OUT_CORE, "charms.png")
 
 
 def gen_bgs():
@@ -794,6 +1301,10 @@ def gen_bgs():
     gen_bg_test_mid()
     gen_bg_green_far()
     gen_bg_green_mid()
+    gen_bg_dirt_far()
+    gen_bg_dirt_mid()
+    gen_bg_test_far(OUT_CROSS)
+    gen_bg_test_mid(OUT_CROSS)
 
 
 def main():
@@ -801,6 +1312,8 @@ def main():
     gen_enemies()
     gen_fx()
     gen_props()
+    gen_bosses()
+    gen_charm_icons()
     gen_tiles()
     gen_bgs()
     print("done.")
