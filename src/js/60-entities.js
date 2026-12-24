@@ -39,6 +39,8 @@
       this.charge = 0; this.diveTimer = 0; this.wraithTimer = 0;
       this.superActive = false;
       this.wallSlide = 0; this.wallDir = 0; this.wallJumpCd = 0;
+      if (this.superCd === undefined) this.superCd = 0;
+      if (this.superTimer === undefined) this.superTimer = 0;
       this.healPulse = 0;
     }
 
@@ -88,7 +90,7 @@
 
       // ---------- شحن الضربة العظمى (أمسك زر الضربة) ----------
       const chargeMax = (this.mods && this.mods.glory) ? 0.8 : 1.18;
-      if (I.held.has("attack") && this.attackCd <= 0 && this.attackTimer <= 0 && this.dashTimer <= 0 && !this.casting && !focusing) {
+      if (I.held.has("attack") && this.attackCd <= 0 && this.attackTimer <= 0 && this.dashTimer <= 0 && !this.casting && !this.focusing) {
         this.charge = Math.min(chargeMax, this.charge + dt);
       }
       if (I.pressed.has("attack") && this.charge >= chargeMax && this.attackCd <= 0) {
@@ -355,6 +357,9 @@
 
     attackBox() {
       const mult = (this.mods && this.mods.rangeMult) || 1;
+      if (this._greatSlash) return this.facing > 0
+        ? { x: this.x + this.w - 3, y: this.y - 8, w: 62, h: 40 }
+        : { x: this.x - 59, y: this.y - 8, w: 62, h: 40 };
       if (this.attackDir === "up") return { x: this.x - 5, y: this.y - 34, w: this.w + 10, h: 36 };
       if (this.attackDir === "down") return { x: this.x - 5, y: this.y + this.h - 2, w: this.w + 10, h: 36 };
       const w = Math.round(38 * mult);
