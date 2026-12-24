@@ -630,14 +630,134 @@ try {
 
     // ترحيل حفظ v1 ← v2 (دون تحميل فعلي)
     const mig = await b.eval("(() => { const m = HK.Save.migrate({game:'hollow16', v:1, area:'area.test', room:'test_hall', masks:3, maxMasks:5, soul:10, geo:50}); return {v: m.v, nail: m.nailLevel, notches: m.notches, charms: !!m.charms, flags: !!m.flags, area: m.area}; })()");
-    check("v1 save migrates to v2 defaults", mig.v === 2 && mig.nail === 1 && mig.notches === 3 && mig.charms && mig.flags && mig.area === "area.test", JSON.stringify(mig));
+    check("v1 save migrates to v2 defaults", mig.v === 3 && mig.nail === 1 && mig.notches === 3 && mig.charms && mig.flags && mig.area === "area.test", JSON.stringify(mig));
 
     // حفظ v2 يحتوي الحقول الجديدة
     const sv = await b.eval("JSON.stringify(HK.Game.buildSave())");
     const svObj = JSON.parse(sv);
-    check("buildSave emits v2 with charms/bosses", svObj.v === 2 && svObj.charms.owned.includes("soul_catcher") && svObj.bosses.defeated.false_knight === true && svObj.flags["boss_false_knight"] === true, JSON.stringify({ v: svObj.v, owned: svObj.charms.owned, defeated: svObj.bosses.defeated }));
+    check("buildSave emits v2 with charms/bosses", svObj.v === 3 && svObj.charms.owned.includes("soul_catcher") && svObj.bosses.defeated.false_knight === true && svObj.flags["boss_false_knight"] === true, JSON.stringify({ v: svObj.v, owned: svObj.charms.owned, defeated: svObj.bosses.defeated }));
 
     console.log("\n--- p2 logs ---");
+    for (const l of b.logs.filter((l) => /PackManager|HK16|error|warn/i.test(l.text))) console.log("  [" + l.type + "] " + l.text);
+  }
+
+  if (mode === "p3") {
+    await b.waitFor("window.HK && HK.Game.state === 'title'", 8000);
+    await b.clickSel("#btn-start");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.areaId === 'area.dirtmouth' && !HK.Game.busy", 9000, "p3 start");
+    await sleep(500);
+    await b.eval("HK.Game.player.geo = 900; HK.Game.player.masks = HK.Game.player.maxMasks; HK.Game.player.soul = 66;");
+
+    // ===== القفز الجداري =====
+    await b.eval("(() => { const g = HK.Game; g.player.unlocked.wallJump = true; })()");
+    await b.eval("HK.Game.enterRoom('area.test', 'test_hall', 'default', { banner: false })");
+    await b.waitFor("HK.Game.areaId === 'area.test' && !HK.Game.busy", 9000, "training for wall");
+    await sleep(300);
+    await b.eval("(() => { const g = HK.Game, p = g.player; p.placeAt(59 * 16 - 20, 14 * 16); p.vy = 40; p.vx = 60; })()");
+    await b.keyDown("ArrowRight"); await sleep(160);
+    const wallSt = await b.eval("(() => { const p = HK.Game.player; return { slide: p.wallSlide, vy: p.vy, ground: p.onGround }; })()");
+    await b.keyDown("Space"); await sleep(90);
+    const wallJump = await b.eval("(() => { const p = HK.Game.player; return { vy: p.vy, vx: p.vx, ground: p.onGround }; })()");
+    await b.keyUp("Space"); await b.keyUp("ArrowRight");
+    check("wall slide engages near right wall", wallSt.slide === 1 || wallSt.vy < 90, JSON.stringify({ wallSt, wallJump }));
+    check("wall jump launches up-left", wallJump.vy < -180 && wallJump.vx < 0, JSON.stringify(wallJump));
+    await sleep(600);
+
+    // ===== الاندفاع الفائق =====
+    await b.eval("(() => { const g = HK.Game, p = g.player; p.unlocked.superDash = true; p.placeAt(10 * 16, 20 * 16); p.superCd = 0; p.dashCd = 0; p.airDash = true; })()");
+    await sleep(150);
+    await b.keyDown("KeyL"); await sleep(60);
+    await b.keyDown("ArrowRight"); await sleep(20);
+    await b.tapKey("KeyK", 50);
+    await sleep(110);
+    const sd = await b.eval("(() => { const p = HK.Game.player; return { timer: p.dashTimer, super: p.superActive, vx: p.vx }; })()");
+    await b.keyUp("KeyL"); await b.keyUp("ArrowRight");
+    check("super dash activates (hold L + K)", sd.super === true && Math.abs(sd.vx) > 600, JSON.stringify(sd));
+    await sleep(600);
+
+    // ===== كسر الجدار المشقوق =====
+    await b.eval("HK.Game.enterRoom('area.crystal', 'entrance', 'default', { banner: false })");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.roomId === 'entrance' && !HK.Game.busy", 9000, "crystal entrance");
+    await sleep(300);
+    const wallBefore = await b.eval("HK.Physics.tileCode(HK.Game.room, 30, 13)");
+    await b.eval("(() => { const g = HK.Game, p = g.player; p.placeAt(29 * 16 + 6, 14 * 16); p.facing = 1; p.attackCd = 0; p.charge = 0; })()");
+    await sleep(100);
+    await b.tapKey("KeyJ", 50); await sleep(180);
+    const wallAfter = await b.eval("HK.Physics.tileCode(HK.Game.room, 30, 13)");
+    check("nail slash breaks cracked wall tile", wallBefore === 4 && wallAfter === 0, JSON.stringify({ wallBefore, wallAfter }));
+
+    // ===== الحمض =====
+    await b.eval("HK.Game.enterRoom('area.fungal', 'entry', 'default', { banner: false })");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.roomId === 'entry' && !HK.Game.busy", 9000, "fungal acid");
+    await sleep(300);
+    await b.eval("(() => { const g = HK.Game, p = g.player; p.masks = 5; p.invuln = 0; p.placeAt(21 * 16 + 8, 16 * 16); p.y = 16 * 16 + 6 - p.h; p.vy = 0; })()");
+    await sleep(150);
+    const acid = await b.eval("(() => { const p = HK.Game.player; return { masks: p.masks, invuln: p.invuln }; })()");
+    check("acid damages and uses i-frames", acid.masks === 4 && acid.invuln > 0.5, JSON.stringify(acid));
+
+    // ===== تعويذة الغوص =====
+    await b.eval("(() => { const g = HK.Game, p = g.player; p.spellsState.dive = 1; p.soul = 66; p.spellCd = 0; p.hurtTimer = 0; p.placeAt(20 * 16, 8 * 16); p.vy = 0; p.vx = 0; p.onGround = false; })()");
+    await sleep(80);
+    const divePre = await b.eval("(() => { const p = HK.Game.player; return { ground: p.onGround, vy: p.vy, y: p.y, spells: p.spellsState.dive }; })()");
+    await b.keyDown("ArrowDown"); await sleep(40);
+    await b.tapKey("KeyL", 60);
+    await sleep(90);
+    const diveMid = await b.eval("(() => { const p = HK.Game.player; return { vy: p.vy, dive: p.diveTimer }; })()");
+    await sleep(160);
+    const dive = await b.eval("(() => { const p = HK.Game.player; return { vy: p.vy, soul: p.soul, dive: p.diveTimer, ground: p.onGround }; })()");
+    await b.keyUp("ArrowDown");
+    check("dive spell accelerates downward", (diveMid.vy > 300 || dive.vy > 300) && dive.soul === 33, JSON.stringify({ divePre, diveMid, dive }));
+    await sleep(500);
+
+    // ===== تعويذة العواء =====
+    await b.eval("(() => { const g = HK.Game, p = g.player; p.spellsState.wraiths = 1; p.soul = 66; p.spellCd = 0; p.hurtTimer = 0; p.placeAt(20 * 16, 8 * 16); p.vy = 0; p.onGround = false; const e = g.enemies.find(x => x.type === 'crawler'); if (e) { e.reset(); e.x = p.cx - 10; e.y = p.cy - 60; } })()");
+    await sleep(100);
+    const wraithPre = await b.eval("(() => { const p = HK.Game.player; return { ground: p.onGround, vy: p.vy, spells: p.spellsState.wraiths, casting: p.casting ? p.casting.phase : null, heldUp: HK.Input.held.has('up') }; })()");
+    await b.keyDown("ArrowUp"); await sleep(60);
+    const wraithPre2 = await b.eval("(() => { const p = HK.Game.player; return { ground: p.onGround, heldUp: HK.Input.held.has('up'), vy: p.vy }; })()");
+    await b.tapKey("KeyL", 60); await sleep(180);
+    const wraith = await b.eval("(() => { const g = HK.Game; const e = g.enemies.find(x => x.type === 'crawler'); return { hp: e ? e.hp : -1, soul: g.player.soul, diveTimer: g.player.diveTimer }; })()");
+    await b.keyUp("ArrowUp");
+    check("wraiths scream hits enemy above", wraith.hp < 10 && wraith.soul === 33, JSON.stringify({ wraithPre, wraithPre2, wraith }));
+    await sleep(400);
+
+    // ===== محطة غزلان: اكتشاف + سفر =====
+    await b.eval("HK.Game.enterRoom('area.dirtmouth', 'town', 'default', { banner: false })");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.roomId === 'town' && !HK.Game.busy", 9000, "town station");
+    await sleep(300);
+    const disc = await b.eval("({has: (HK.Game.stationsDiscovered || []).includes('dirt')})");
+    check("station discovered on room entry", disc.has === true, JSON.stringify(disc));
+    await b.eval("HK.Game.enterRoom('area.crossroads', 'hub', 'default', { banner: false })");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.roomId === 'hub' && !HK.Game.busy", 9000, "hub station");
+    await sleep(300);
+    await b.eval("(() => { const g = HK.Game, st = g.room.def.stations[0]; g.player.placeAt((st.col + 0.5) * 16, (st.row + 1) * 16); })()");
+    await sleep(200);
+    await b.tapKey("KeyE", 50); await sleep(300);
+    const stag = await b.eval("({open: HK.Game.shopOpen, shown: !document.getElementById('screen-shop').classList.contains('hidden')})");
+    check("stag station opens travel shop", stag.open && stag.shown, JSON.stringify(stag));
+    await b.eval("(() => { const btns = [...document.querySelectorAll('#shop-items .shop-travel button')]; const b = btns.find(x => x.textContent.includes('ديرتموث')); if (b) b.click(); })()");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.roomId === 'town' && !HK.Game.busy && !HK.Game.transitioning", 9000, "stag travel to dirt");
+    await sleep(400);
+    const afterTravel = await b.eval("({area: HK.Game.areaId, spawn: HK.Game.currentSpawn})");
+    check("stag travel returns to Dirtmouth station", afterTravel.area === "area.dirtmouth" && afterTravel.spawn === "station", JSON.stringify(afterTravel));
+
+    // ===== زعيم متعدد الأجزاء: سيدات السرعوف (3 نسخ) =====
+    await b.eval("HK.Game.enterRoom('area.fungal', 'mantis_arena', 'default', { banner: false })");
+    await b.waitFor("HK.Game.state === 'playing' && HK.Game.roomId === 'mantis_arena' && HK.Game.bossActive && HK.Game.bossActive.alive && !HK.Game.busy", 9000, "mantis arena");
+    await sleep(500);
+    const mant = await b.eval("({group: (HK.Game._bossGroup || []).length, bar: !document.getElementById('bossbar').classList.contains('hidden'), name: document.getElementById('boss-name').textContent})");
+    check("mantis lords spawn as 3 sisters with lock", mant.group === 3 && mant.bar && mant.name.includes("السرعوف"), JSON.stringify(mant));
+    await b.eval("(() => { const g = HK.Game; g._bossGroup.forEach(b => { if (b.alive) b.takeDamage(9999, 1, g.player); }); })()");
+    await sleep(350);
+    const mantAfter = await b.eval("({flag: !!HK.Game.flags['boss_mantis_lords'], wallJump: !!HK.Game.player.unlocked.wallJump, active: HK.Game.bossActive})");
+    check("defeating mantis grants wall jump", mantAfter.flag && mantAfter.wallJump && mantAfter.active === null, JSON.stringify(mantAfter));
+
+    // ===== حفظ v3 =====
+    const sv = await b.eval("JSON.stringify(HK.Game.buildSave())");
+    const svObj = JSON.parse(sv);
+    check("buildSave emits v3 with stations", svObj.v === 3 && Array.isArray(svObj.stations) && svObj.stations.includes("dirt") && svObj.unlocked.wallJump === true, JSON.stringify({ v: svObj.v, stations: svObj.stations, wall: svObj.unlocked.wallJump }));
+
+    console.log("\n--- p3 logs ---");
     for (const l of b.logs.filter((l) => /PackManager|HK16|error|warn/i.test(l.text))) console.log("  [" + l.type + "] " + l.text);
   }
 
@@ -773,8 +893,8 @@ try {
     check("offline button enabled on http", off.disabled === false, JSON.stringify(off));
     await b.clickSel("#btn-offline");
     await b.waitFor("document.getElementById('offline-status').textContent.includes('تم!') || /تعذّر|غير/.test(document.getElementById('offline-status').textContent)", 12000, "offline cache done");
-    const offDone = await b.eval("(async () => { const k = await (await caches.open('hk16-v2')).keys(); const urls = k.map(r => r.url); return { status: document.getElementById('offline-status').textContent, keys: k.length, packKeys: urls.filter(u => u.includes('.pack.js')).length, imgKeys: urls.filter(u => u.includes('.png')).length, hasIndex: urls.some(u => u.endsWith('/index.html')) }; })()");
-    check("offline cache contains all packs & images", offDone.status.includes("تم!") && offDone.packKeys === 5 && offDone.imgKeys >= 9 && offDone.hasIndex, JSON.stringify(offDone));
+    const offDone = await b.eval("(async () => { const k = await (await caches.open('hk16-v3')).keys(); const urls = k.map(r => r.url); return { status: document.getElementById('offline-status').textContent, keys: k.length, packKeys: urls.filter(u => u.includes('.pack.js')).length, imgKeys: urls.filter(u => u.includes('.png')).length, hasIndex: urls.some(u => u.endsWith('/index.html')) }; })()");
+    check("offline cache contains all packs & images", offDone.status.includes("تم!") && offDone.packKeys === 9 && offDone.imgKeys >= 9 && offDone.hasIndex, JSON.stringify(offDone));
     await b.shot("h01_offline_done");
     await b.clickSel("#btn-settings-close"); await sleep(200);
 

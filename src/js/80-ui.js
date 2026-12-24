@@ -132,7 +132,7 @@
       for (const id of ids) this.el[id] = $(id);
       const e = this.el;
 
-      e["title-version"].textContent = "الإصدار " + HK.VERSION + " — المرحلة 2";
+      e["title-version"].textContent = "الإصدار " + HK.VERSION + " — المرحلة 3";
       e["title-storage"].textContent = HK.Storage.ok ? "الحفظ محلي على جهازك" : "الحفظ غير متاح في هذا المتصفح";
 
       // ---- شاشة العنوان ----

@@ -73,6 +73,7 @@
       const dec = (k) => { if (this[k] > 0) this[k] = Math.max(0, this[k] - dt); };
       dec("dashCd"); dec("attackCd"); dec("invuln"); dec("spellCd"); dec("hurtTimer");
       dec("attackTimer"); dec("slashTimer"); dec("castAnim"); dec("dropTimer"); dec("healPulse");
+      dec("superCd"); dec("superTimer");
       this.jumpBuf = Math.max(0, this.jumpBuf - dt);
       this.coyote = Math.max(0, this.coyote - dt);
 
@@ -99,14 +100,24 @@
       }
       if (this.charge > 0 && !I.held.has("attack")) this.charge = Math.max(0, this.charge - dt * 2);
 
-      // ---------- التعويذة / التركيز ----------
+      // ---------- تعويذة / التركيز ----------
       const spellCost = (this.mods && this.mods.spellCost) || 33;
       const focusNeed0 = (this.mods && this.mods.focusTime) || 1.0;
+      const spellsOwned = this.spellsState || { spirit: 1, dive: 0, wraiths: 0 };
       if (I.pressed.has("cast") && this.spellCd <= 0 && this.hurtTimer <= 0) {
-        this.casting = { phase: "pending", t: 0, need: focusNeed0 };
-        this.dashTimer = 0;
+        // الغوص والعواء يُطلَقان فورًا عند الضغط مع الاتجاه (لا انتظار للنقر)
+        const wantDive = down && spellsOwned.dive > 0 && !this.onGround;
+        const wantWraith = up && spellsOwned.wraiths > 0 && !this.onGround;
+        if (wantDive || wantWraith) {
+          // يُستدعى في نفس الإطار عبر المسار الأسفل (castSpell يقرأ الاتجاه من الإدخال)
+          this._castNow = true;
+        } else {
+          this.casting = { phase: "pending", t: 0, need: focusNeed0 };
+          this.dashTimer = 0;
+        }
       }
       let focusing = false;
+      const upH = I.held.has("up"), downH = I.held.has("down");
       if (this.casting) {
         const c = this.casting;
         if (c.phase === "pending") {
@@ -145,6 +156,10 @@
             }
           }
         }
+      }
+      if (this._castNow) {
+        this._castNow = false;
+        this.castSpell(dir);
       }
       this.focusing = focusing;
 
@@ -218,7 +233,7 @@
             this.vy = -this.jumpV * 0.98;
             this.vx = away * 210;
             this.facing = away;
-            this.jumpBuf = 0; this.jumpHeld = true;
+            this.jumpBuf = 0; this.jumpHeld = false;
             this.wallJumpCd = 0.22;
             this.onGround = false; this.onPlatform = false;
             HK.Audio.sfx("jump");
@@ -249,7 +264,11 @@
             HK.Gfx.burst(this.cx, this.cy, 7, { colors: ["#9fe6f2", "#5f9fb5", "#d8f7ff"], speedMin: 30, speedMax: 110, life: 0.25, size: 2, add: true });
           }
         }
-        if (this.dashTimer <= 0) this.vy = Math.min(this.vy + this.gravity * dt, this.maxFall);
+        if (this.dashTimer <= 0) {
+          if (this.diveTimer > 0) { /* الغوص يفرض السرعة في قسم التصادم */ }
+          else this.vy = Math.min(this.vy + this.gravity * dt, this.maxFall);
+        }
+        if (this.superActive && this.dashTimer > 0) this.vy = 0;
 
         if (I.pressed.has("attack") && this.attackCd <= 0 && this.charge < chargeMax) {
           this.attackDir = up ? "up" : (down ? "down" : "side");
@@ -265,6 +284,11 @@
       // ---------- التصادم ----------
       const prevVy = this.vy, wasGround = this.onGround;
       this.dropThrough = this.dropTimer > 0;
+      if (this.diveTimer > 0) {
+        // الغوص يمنع الجاذبية ويفرض سرعة نزول ثابتة
+        this.vy = Math.max(this.vy, 620);
+        this.vx = 0;
+      }
       P.move(this, room, dt);
       if (this.superActive) {
         // كسر الجدران أثناء الاندفاع الفائق المستمر
@@ -273,8 +297,20 @@
         if (broke2 > 0) { HK.Gfx.addShake(6); HK.Audio.sfx("slashHit"); }
       }
       if (this.diveTimer > 0) {
+        // ضرر الغوص على الأعداء أسفل اللاعب
+        if (this._diveHit) {
+          for (const e of this.game.enemies) {
+            if (!e.alive || e._companion || this._diveHit.has(e)) continue;
+            const ey = e.y + e.h;
+            if (Math.abs((e.x + e.w / 2) - this.cx) < 34 && ey > this.cy - 6 && ey < this.bottom + 10) {
+              this._diveHit.add(e);
+              e.takeDamage(this._diveDmg || 15, 1, this);
+              HK.Gfx.burst(e.x + e.w / 2, e.y + e.h / 2, 10, { colors: ["#bff4ff", "#ffffff"], speedMin: 30, speedMax: 120, life: 0.3, size: 2, add: true });
+            }
+          }
+        }
         this.diveTimer -= dt;
-        if (this.diveTimer <= 0) this.vy = Math.min(this.vy, 200);
+        if (this.diveTimer <= 0) { this.vy = Math.min(this.vy, 200); this._diveHit = null; }
       }
       if (this.onGround) {
         this.coyote = 0.1;
@@ -408,24 +444,23 @@
       const I = HK.Input;
       const up = I.held.has("up"), down = I.held.has("down");
       const spells = this.spellsState || { spirit: 1, dive: 0, wraiths: 0 };
-      this.soul -= cost; this.spellCd = 0.38; this.castAnim = 0.26;
-      this.attackTimer = 0; this.slashTimer = 0;
-      if (dir !== 0) this.facing = dir;
-      let dmg = (this.mods && this.mods.spellDamage) || 15;
-      if (this.mods && this.mods.fury && this.masks <= 1) dmg = Math.round(dmg * 1.5);
-      // هبوط ارتطامي (Desolate Dive / Descending Dark): تعويذة + أسفل
+      // تعويذات اتجاهية تُختار عند الاستدعاء (لها أولوية على الجانبية)
       if (down && spells.dive > 0 && !this.onGround) {
-        const upg = spells.dive >= 2;
-        this.vy = upg ? 780 : 640; this.vx = 0;
-        this.diveTimer = 0.5;
-        this._diveDmg = upg ? 26 : 15;
+        this.soul -= cost; this.spellCd = 0.38; this.castAnim = 0.26;
         this.attackTimer = 0; this.slashTimer = 0;
+        if (dir !== 0) this.facing = dir;
+        const upg2 = spells.dive >= 2;
+        this.vy = upg2 ? 780 : 640; this.vx = 0;
+        this.diveTimer = 0.5;
+        this._diveDmg = upg2 ? 26 : 15;
+        this._diveHit = new Set();
         HK.Audio.sfx("spell"); HK.Gfx.addShake(3);
         HK.Gfx.burst(this.cx, this.cy, 10, { colors: ["#bff4ff", "#6fd6ea", "#ffffff"], speedMin: 30, speedMax: 110, life: 0.3, size: 2, add: true });
         return;
       }
-      // صرخة عائمة (Howling Wraiths / Abyss Shriek): تعويذة + أعلى
       if (up && spells.wraiths > 0 && !this.onGround) {
+        this.soul -= cost; this.spellCd = 0.38; this.castAnim = 0.26;
+        this.attackTimer = 0; this.slashTimer = 0;
         const upg = spells.wraiths >= 2;
         const hitDmg = upg ? 24 : 16;
         const range = upg ? 96 : 78;
@@ -444,7 +479,12 @@
         HK.Gfx.burst(this.cx, this.cy - 18, 12, { colors: ["#7fe0f0", "#bff4ff", "#ffffff"], speedMin: 40, speedMax: 140, life: 0.35, size: 2, add: true });
         return;
       }
+      this.soul -= cost; this.spellCd = 0.38; this.castAnim = 0.26;
+      this.attackTimer = 0; this.slashTimer = 0;
+      if (dir !== 0) this.facing = dir;
       const sx = this.cx + this.facing * 14, sy = this.cy - 2;
+      let dmg = (this.mods && this.mods.spellDamage) || 15;
+      if (this.mods && this.mods.fury && this.masks <= 1) dmg = Math.round(dmg * 1.5);
       this.game.projectiles.push(new HK.Projectile(this.game, sx, sy, this.facing, dmg));
       HK.Audio.sfx("spell"); HK.Gfx.addShake(2.2);
       HK.Gfx.burst(sx, sy, 8, { colors: ["#bff4ff", "#6fd6ea", "#ffffff"], speedMin: 20, speedMax: 90, life: 0.25, size: 2, add: true });
