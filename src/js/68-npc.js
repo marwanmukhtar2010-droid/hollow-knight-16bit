@@ -98,7 +98,10 @@
       g.shopOpen = true;
       HK.UI.setPrompt(null);
       nameEl.textContent = npc.name;
-      if (npc.lines && npc.lines[0]) {
+      if (npc.kind === "station") {
+        const q = HK.$("shop-line");
+        if (q) q.textContent = "جرس الغزال يرن... اختر محطة للسفر إليها. المحطات المكتشفة فقط.";
+      } else if (npc.lines && npc.lines[0]) {
         const q = HK.$("shop-line"); if (q) q.textContent = npc.lines[0];
       }
       this.renderShopItems();
@@ -112,6 +115,25 @@
       if (!itemsEl || !npc) return;
       if (geoEl) geoEl.textContent = "جيوك: " + (p ? p.geo : 0);
       itemsEl.innerHTML = "";
+      // أزرار سفر الغزال (تظهر في أي متجر/محطة)
+      const travelWrap = document.createElement("div");
+      travelWrap.className = "shop-travel";
+      const names = { dirt: "ديرتموث", cross: "مفترق الطرق", fungal: "قفار الفطريات", city: "مدينة الدموع" };
+      const known = ["dirt", "cross", "fungal", "city"].filter((s) => (g.stationsDiscovered || []).includes(s));
+      if (known.length) {
+        const lbl = document.createElement("div");
+        lbl.className = "shop-desc";
+        lbl.textContent = "سفر الغزال إلى:";
+        travelWrap.appendChild(lbl);
+        for (const sid of known) {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "btn small";
+          b.textContent = names[sid];
+          b.addEventListener("click", () => this.travelStag(sid));
+          travelWrap.appendChild(b);
+        }
+        itemsEl.appendChild(travelWrap);
+      }
       for (const item of npc.items || []) {
         const owned = this.itemOwned(item);
         const afford = p && p.geo >= item.price;
@@ -145,6 +167,29 @@
       this.renderShopItems();
       if (HK.UI.updateHud) HK.UI.updateHud(p);
       g.persistSave();
+    },
+
+    // ---------- محطات الغزلان ----------
+    travelStag(toId) {
+      const g = HK.Game;
+      const STATION_ROOMS = {
+        dirt: { area: "area.dirtmouth", room: "town", spawn: "station" },
+        cross: { area: "area.crossroads", room: "hub", spawn: "station" },
+        fungal: { area: "area.fungal", room: "village", spawn: "station" },
+        city: { area: "area.city", room: "entrance", spawn: "station" },
+      };
+      const known = STATION_ROOMS[toId];
+      if (!known) return;
+      const owned = (g.stationsDiscovered || []).includes(toId);
+      if (!owned) { HK.UI.toast("لم تكتشف هذه المحطة بعد — زرها سيرًا على الأقدام أولًا!", 2200); HK.Audio.sfx("error"); return; }
+      if (g.bossActive && g.bossActive.alive && g.bossActive.locking) { HK.UI.toast("لا سفر أثناء قتال الزعيم!", 1800); return; }
+      g.shopOpen = false;
+      this.closeShop();
+      g.startTransition(async () => {
+        await g.enterRoom(known.area, known.room, known.spawn, { invuln: 0.7 });
+        g.persistSave();
+        HK.UI.toast("وصلت عبر الغزال إلى المحطة", 1800);
+      });
     },
 
     closeShop() {

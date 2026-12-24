@@ -20,7 +20,7 @@
         const row = def.map[y] || "";
         for (let x = 0; x < this.cols; x++) {
           const ch = row[x];
-          this.tiles[y * this.cols + x] = ch === "#" ? 1 : ch === "=" ? 2 : ch === "^" ? 3 : 0;
+          this.tiles[y * this.cols + x] = ch === "#" ? 1 : ch === "=" ? 2 : ch === "^" ? 3 : ch === "B" ? 4 : ch === "~" ? 5 : 0;
         }
       }
     }

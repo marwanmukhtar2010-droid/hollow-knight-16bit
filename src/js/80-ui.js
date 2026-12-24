@@ -61,17 +61,17 @@
     validate(o) {
       if (!o || typeof o !== "object") return false;
       if (o.game !== undefined && o.game !== "hollow16") return false;
-      if ((o.v || 1) > 2) return false;
+      if ((o.v || 1) > 3) return false;
       if (typeof o.area !== "string" || typeof o.room !== "string" || !o.area || !o.room) return false;
       if (!/^area\.[a-z0-9_]+$/i.test(o.area)) return false;
       if (o.bench && (typeof o.bench.area !== "string" || typeof o.bench.room !== "string")) return false;
       return true;
     },
-    // ترحيل v1 ← v2 (حقول افتراضية آمنة، الأماكن القديمة ما تزال موجودة)
+    // ترحيل v1 ← v2 (حقول افتراضية آمنة، الأماكن القديمة ما تزال موجودة) + v3 (قدرات ومحطات)
     migrate(o) {
       const s = Object.assign({}, o);
       s.game = "hollow16";
-      s.v = 2;
+      s.v = 3;
       if (s.nailLevel === undefined) s.nailLevel = 1;
       if (s.notches === undefined) s.notches = 3;
       if (s.maxSoul === undefined) s.maxSoul = 99;
@@ -84,6 +84,14 @@
       s.unlocked.dash = s.unlocked.dash !== false;
       s.unlocked.spell = s.unlocked.spell !== false;
       if (!s.spells || typeof s.spells !== "object") s.spells = { spirit: 1, dive: 0, wraiths: 0 };
+      if ((o.v || 1) < 3) {
+        // ترحيل إلى v3: قدرات جديدة تُكتسب في العالم ولا تُمنح تلقائيًا
+        s.unlocked = s.unlocked || {};
+        if (s.unlocked.wallJump === undefined) s.unlocked.wallJump = false;
+        if (s.unlocked.superDash === undefined) s.unlocked.superDash = false;
+        if (s.stations === undefined) s.stations = [];
+      }
+      if (!Array.isArray(s.stations)) s.stations = [];
       if (!Array.isArray(s.grubs)) s.grubs = [];
       if (s.essence === undefined) s.essence = 0;
       if (s.paleOre === undefined) s.paleOre = 0;
@@ -434,7 +442,7 @@
       if (!assets.length) { status.textContent = "لا توجد ملفات للتنزيل"; return; }
       this._offBusy = true; e["btn-offline"].disabled = true;
       try {
-        const cache = await caches.open("hk16-v2");
+        const cache = await caches.open("hk16-v3");
         const base = location.href.split("#")[0].replace(/[^/]*$/, "");
         const ver = HK.PackManager.manifest.version || "0";
         let done = 0;

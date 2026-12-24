@@ -12,6 +12,7 @@
     player: null, enemies: [], pickups: [], projectiles: [], eprojectiles: [],
     // تقدّم اللاعب (يُحفَظ)
     flags: {}, charmOwned: [], charmEquipped: [], nailLevel: 1, notches: 3,
+    stationsDiscovered: [],
     vesselFragments: 0, essence: 0, paleOre: 0,
     stats: { deaths: 0, kills: 0, endings: [] },
     bossActive: null, shopOpen: false, mapOpen: false,
@@ -169,6 +170,7 @@
         HK.UI.showBossBar(this.bossActive.def.name, this.bossActive.hp / this.bossActive.maxHp);
       }
       if (!this.dialogOpen) this._updateInteract();
+      if (HK.Charms && HK.Charms.update) HK.Charms.update(dt);
       HK.Gfx.updateCamera(dt, p.cx, p.cy, this.room, false);
     },
 
@@ -187,11 +189,12 @@
       };
       for (const sg of room.def.signs || []) check("sign", sg.col, sg.row, sg, "قراءة اللافتة");
       if (room.def.bench) check("bench", room.def.bench.col, room.def.bench.row, room.def.bench, "الجلوس على المقعد (حفظ)", 32);
+      for (const st of room.def.stations || []) check("station", st.col, st.row, st, "رنين جرس الغزال (سفر)", 32);
       for (const g of room.def.gates || []) check("gate", g.col, g.row, g, "المرور: " + g.label, 30);
       for (const n of room.def.npcs || []) check("npc", n.col, n.row, n, "التحدث مع " + n.name, 32);
       for (const pk of room.def.pickups || []) {
         if (this.flags && this.flags["pickup_" + pk.id]) continue;
-        const lbl = pk.type === "grub" ? "تحرير اليرقة" : pk.type === "charm" ? "فتح الصندوق" : "أخذ الغنيمة";
+        const lbl = pk.type === "grub" ? "تحرير اليرقة" : pk.type === "charm" ? "فتح الصندوق" : pk.type === "ability" ? "أخذ القدرة" : pk.type === "spell" ? "تعلم التعويذة" : pk.type === "spellUpgrade" ? "ترقية التعويذة" : "أخذ الغنيمة";
         check("pickup", pk.col, pk.row, pk, lbl, 30);
       }
 
@@ -214,6 +217,8 @@
         this.useGate(it.payload);
       } else if (it.type === "npc") {
         HK.NPC.interact(it.payload);
+      } else if (it.type === "station") {
+        HK.NPC.openShop({ id: "station_" + it.payload.id, name: "محطة الغزلان", kind: "station", items: [], lines: [] });
       } else if (it.type === "pickup") {
         this.collectPickup(it.payload);
       }
@@ -250,6 +255,34 @@
         p.geo += amt;
         msg = "وجدت " + amt + " جيو!";
         HK.Audio.sfx("buy");
+      } else if (pk.type === "ability") {
+        if (pk.ability === "wallJump" && !p.unlocked.wallJump) {
+          p.unlocked.wallJump = true;
+          msg = "حصلت على «مخالب السرعوف»! اقفز نحو الجدار لتتسلقه، وحافظ على الاتجاه للانزلاق البطيء، واضغط قفزًا للانطلاق بعيدًا عن الجدار.";
+          HK.Audio.sfx("charmGet");
+        } else if (pk.ability === "superDash" && !p.unlocked.superDash) {
+          p.unlocked.superDash = true;
+          msg = "حصلت على «قلب الكريستال»! أمسك زر التعويذة (L) ثم اضغط الاندفاع (K) للاندفاع الفائق — يكسر الجدران المشقوقة.";
+          HK.Audio.sfx("charmGet");
+        } else {
+          msg = "قدرة معروفة لديك أصلًا.";
+        }
+      } else if (pk.type === "spell") {
+        p.spellsState = p.spellsState || { spirit: 1, dive: 0, wraiths: 0 };
+        const names = { dive: "«هبوط الانهيار»: تعويذة + أسفل في الهواء — غوص ارتطامي يكسر الأرضية!", wraiths: "«أشباح العواء»: تعويذة + أعلى في الهواء — صرخة روحية تفجر الأعداء حولك!" };
+        if (pk.spell && p.spellsState[pk.spell] === 0) {
+          p.spellsState[pk.spell] = 1;
+          msg = "تعلّمت تعويذة جديدة! " + (names[pk.spell] || "");
+          HK.Audio.sfx("charmGet");
+        } else msg = "تعويذة معروفة لديك.";
+      } else if (pk.type === "spellUpgrade") {
+        p.spellsState = p.spellsState || { spirit: 1, dive: 0, wraiths: 0 };
+        const names = { spirit: "«روح الظل» ترقّي روحك الأولى: أسرع وأقوى!", dive: "«هبوط الظلام» يرقّي غوصك: أسرع وأقوى!", wraiths: "«صرخة الهاوية» ترقّي صرختك: أوسع وأقوى!" };
+        if (pk.spell && p.spellsState[pk.spell] < 2) {
+          p.spellsState[pk.spell] = 2;
+          msg = "ترقية تعويذة! " + (names[pk.spell] || "");
+          HK.Audio.sfx("charmGet");
+        } else msg = "هذه التعويذة في أقصى قوتها.";
       } else {
         msg = "وجدت غنيمة!";
       }
@@ -307,6 +340,16 @@
       if (this.transitioning || this.busy) return;
       const to = gate.to;
       if (!to) return;
+      if (gate.requires && this.player) {
+        const req = gate.requires;
+        const ok = this.player.unlocked && this.player.unlocked[req];
+        if (!ok) {
+          const names = { wallJump: "مخالب السرعوف (قفار الفطريات)", superDash: "قلب الكريستال (قمة الكريستال)" };
+          HK.UI.toast("تحتاج: " + (names[req] || req) + " لعبور هذه البوابة", 2400);
+          HK.Audio.sfx("error");
+          return;
+        }
+      }
       if (this.bossActive && this.bossActive.alive && this.room && this.room.def.bossLock !== false) {
         HK.UI.toast("البوابة مغلقة... اهزم الحارس أولًا!", 2000);
         HK.Audio.sfx("error");
@@ -407,24 +450,60 @@
       HK.UI.hideBossBar();
       this.flags = this.flags || {};
       this.flags["visited_" + areaId + "/" + roomId] = true;
+      // اكتشاف محطات الغزلان في الغرفة
+      this.stationsDiscovered = this.stationsDiscovered || [];
+      for (const st of room.def.stations || []) {
+        if (!this.stationsDiscovered.includes(st.id)) this.stationsDiscovered.push(st.id);
+      }
 
       // زعيم الغرفة (إن لم يُهزَم بعد)
       let bossToPresent = null;
-      const bossId = room.def.boss;
-      if (bossId && pack.bosses && pack.bosses[bossId] && !this.flags["boss_" + bossId]) {
+      const spawnBossAt = (bossId, fracX) => {
         const bdef = pack.bosses[bossId];
-        const gx = Math.floor(room.cols * 0.62), gy = room.rows - 1;
-        // سطح الأرضية: ابحث عن أعلى بلاطة صلبة في العمود
+        const gx = Math.floor(room.cols * fracX), gy = room.rows - 1;
         let groundRow = gy;
         for (let ry = 0; ry < room.rows; ry++) {
-          if (room.tiles[ry * room.cols + gx] === 1) { groundRow = ry; break; }
+          const code = room.tiles[ry * room.cols + gx];
+          if (code === 1 || code === 4) { groundRow = ry; break; }
         }
         const bx = gx * T, by = groundRow * T - bdef.h;
         const boss = new HK.Boss(this, bossId, bdef, bx, by);
         boss.locking = room.def.bossLock !== false;
         this.enemies.push(boss);
-        if (boss.locking) this.bossActive = boss;
-        bossToPresent = boss;
+        return boss;
+      };
+      if (room.def.bossIds && room.def.bossIds.length) {
+        const ids = room.def.bossIds.filter((bid) => pack.bosses && pack.bosses[bid] && !this.flags["boss_" + bid]);
+        if (ids.length) {
+          const spawned = ids.map((bid, i) => {
+            const boss = spawnBossAt(bid, 0.35 + i * 0.22);
+            boss._slot = i;
+            boss.locking = room.def.bossLock !== false;
+            boss._watcherEngaged = false;
+            return boss;
+          });
+          if (room.def.bossLock !== false) {
+            this.bossActive = spawned[0];
+            this._bossGroup = spawned;
+          }
+          bossToPresent = spawned[0];
+        }
+      } else {
+        const bossId = room.def.boss;
+        if (bossId && pack.bosses && pack.bosses[bossId] && !this.flags["boss_" + bossId]) {
+          const boss = spawnBossAt(bossId, room.def.bossHorde ? 0.5 : 0.62);
+          if (bossId === "mantis_lords") {
+            boss._slot = 0;
+            // نسختان إضافيتان بسلوك مختلف (ثلاث سيدات)
+            const b2 = spawnBossAt(bossId, 0.4); b2._slot = 1; b2.hp = b2.maxHp;
+            const b3 = spawnBossAt(bossId, 0.8); b3._slot = 2; b3.hp = b3.maxHp;
+            b2.locking = boss.locking; b3.locking = boss.locking;
+            this._bossGroup = [boss, b2, b3];
+          }
+          if (boss.locking) this.bossActive = boss;
+          bossToPresent = boss;
+          if (bossId === "mantis_lords") bossToPresent._slot = 0;
+        }
       }
 
       // اللاعب
@@ -488,6 +567,7 @@
       this.flags = s.flags || {};
       this.charmOwned = (s.charms && s.charms.owned) || [];
       this.charmEquipped = (s.charms && s.charms.equipped) || [];
+      this.stationsDiscovered = Array.isArray(s.stations) ? s.stations.slice() : [];
       this.nailLevel = U.clamp(parseInt(s.nailLevel, 10) || 1, 1, 4);
       this.notches = Math.max(3, parseInt(s.notches, 10) || 3);
       this.vesselFragments = Math.max(0, parseInt(s.vesselFragments, 10) || 0);
@@ -496,6 +576,12 @@
       this.stats = (s.stats && typeof s.stats === "object") ? s.stats : { deaths: 0, kills: 0, endings: [] };
       if (this.player) {
         this.player.nailLevel = this.nailLevel;
+        const un = s.unlocked || {};
+        this.player.unlocked.wallJump = !!un.wallJump || !!this.flags["ability_wallJump"];
+        this.player.unlocked.superDash = !!un.superDash || !!this.flags["ability_superDash"];
+        this.player.unlocked.dash = un.dash !== false;
+        this.player.unlocked.spell = un.spell !== false;
+        if (s.spells && typeof s.spells === "object") this.player.spellsState = Object.assign({ spirit: 1, dive: 0, wraiths: 0 }, s.spells);
         if (HK.Charms && HK.Charms.recompute) HK.Charms.recompute(this.player);
       }
     },
@@ -505,10 +591,26 @@
       this.flags = this.flags || {};
       const isNew = !this.flags["boss_" + boss.type];
       this.flags["boss_" + boss.type] = true;
+      // مكافآت خاصة بالزعماء
+      if (boss.type === "mantis_lords" && !this.flags["ability_wallJump"]) {
+        this.flags["ability_wallJump"] = true;
+        if (this.player) this.player.unlocked.wallJump = true;
+        HK.UI.toast("سقطت سيدات السرعوف! حصلت على «مخالب السرعوف» — قفز جداري!", 3600);
+        HK.Audio.sfx("charmGet");
+      }
       const wasLocking = this.bossActive === boss;
-      if (wasLocking) this.bossActive = null;
-      HK.UI.hideBossBar();
-      if (this.area) HK.Audio.setMusic(this.area.music);
+      // مجموعة زعماء (/watchers): يبقى القفل حتى سقوط الكل
+      const groupAlive = this._bossGroup && this._bossGroup.some((b) => b !== boss && b.alive);
+      if (wasLocking && !groupAlive) this.bossActive = null;
+      else if (groupAlive) {
+        const next = this._bossGroup.find((b) => b !== boss && b.alive);
+        if (next) this.bossActive = next;
+      }
+      if (!groupAlive) {
+        HK.UI.hideBossBar();
+        if (this.area) HK.Audio.setMusic(this.area.music);
+        if (this._bossGroup) this._bossGroup = null;
+      }
       if (isNew) {
         HK.UI.toast("سقط «" + boss.def.name + "»! + " + (boss.def.geo || 0) + " جيو على الأرض", 3000);
         HK.UI.showBanner(boss.def.name, "هُزم الحارس", 2200);
@@ -681,7 +783,7 @@
       // عدّ الميرقات من الأعلام (مصدر الحقيقة)
       const grubs = Object.keys(flags).filter((k) => k.startsWith("grub_") && flags[k]).map((k) => k.slice(5));
       return {
-        game: "hollow16", v: 2,
+        game: "hollow16", v: 3,
         savedAt: Date.now(),
         playTime: Math.round(this.playTime || 0),
         area: this.areaId, room: this.roomId, spawn: this.currentSpawn || "default",
@@ -693,7 +795,8 @@
         nailLevel: this.nailLevel || 1,
         notches: this.notches || 3,
         unlocked: p ? p.unlocked : { dash: true, spell: true },
-        spells: { spirit: 1, dive: 0, wraiths: 0 },
+        spells: p && p.spellsState ? Object.assign({}, p.spellsState) : { spirit: 1, dive: 0, wraiths: 0 },
+        stations: (this.stationsDiscovered || []).slice(),
         charms: {
           owned: (this.charmOwned || []).slice(),
           equipped: (this.charmEquipped || []).slice(),

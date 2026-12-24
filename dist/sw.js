@@ -1,5 +1,5 @@
 /* عامل الخدمة (Service Worker) — طبقة PWA اختيارية تعمل عند التقديم عبر HTTPS أو localhost فقط */
-const CACHE = "hk16-v2";
+const CACHE = "hk16-v3";
 const PRECACHE = ["./", "./index.html", "./manifest.webmanifest", "./assets/icons/icon-192.png", "./assets/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {

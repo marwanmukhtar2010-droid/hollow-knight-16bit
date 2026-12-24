@@ -201,6 +201,7 @@ button { font-family: inherit; color: inherit; }
 .shop-label { font-size: 0.58em; font-weight: 700; color: #eef6fb; }
 .shop-desc { font-size: 0.48em; color: #9fb4c8; line-height: 1.7; margin-top: 0.15em; }
 .shop-hint { font-size: 0.44em; color: #7f97ae; text-align: center; margin-top: 0.5em; }
+.shop-travel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em; padding-bottom: 0.5em; border-bottom: 0.05em dashed rgba(127,224,240,0.16); margin-bottom: 0.35em; }
 
 /* ===== التمائم ===== */
 .panel.wide { max-width: 32em; }

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const HK = (window.HK = window.HK || {});
-  HK.VERSION = "0.2.0";
+  HK.VERSION = "0.3.0";
   HK.W = 480; HK.H = 270; HK.T = 16;
 
   HK.U = {

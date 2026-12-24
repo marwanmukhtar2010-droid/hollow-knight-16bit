@@ -221,7 +221,87 @@
     return genericTrack(prog, 118, [0, 0, 1, 0, 2, 0, 1, 0], lead, [[0, 0, 3, 0.95], [4, 0, 2, 0.7], [8, 0, 3, 0.9], [12, 7, 2, 0.7]], true);
   }
 
-  const MUSIC = { cavern: buildCavern(), menu: buildMenu(), grove: buildGrove(), town: buildTown(), crossroads: buildCrossroads(), boss: buildBoss() };
+  function buildFungal() {
+    const prog = [
+      { root: 36, tones: [48, 55, 62] }, { root: 39, tones: [51, 58, 63] },
+      { root: 41, tones: [53, 60, 65] }, { root: 36, tones: [48, 55, 62] },
+      { root: 43, tones: [55, 62, 67] }, { root: 41, tones: [53, 60, 65] },
+      { root: 38, tones: [50, 57, 62] }, { root: 36, tones: [48, 55, 60] },
+    ];
+    const lead = [
+      ev(0, 0, 72, 1.5), ev(0, 1.5, 74, 0.5), ev(0, 2, 76, 1), ev(0, 3, 74, 1),
+      ev(1, 0, 75, 1.5), ev(1, 2, 74, 1), ev(1, 3, 72, 1.5),
+      ev(2, 0, 77, 1), ev(2, 1, 76, 1), ev(2, 2, 74, 1.5), ev(2, 3.5, 72, 0.5),
+      ev(3, 0, 72, 2), ev(3, 3, 69, 1),
+      ev(4, 0, 79, 1.5), ev(4, 2, 77, 1), ev(4, 3, 76, 1),
+      ev(5, 0, 75, 1.5), ev(5, 2, 74, 1), ev(5, 3, 72, 1.5),
+      ev(6, 0, 71, 2), ev(6, 2, 69, 1), ev(6, 3, 71, 1),
+      ev(7, 0, 72, 2.5), ev(7, 3, 67, 1.5),
+    ];
+    return genericTrack(prog, 96, [0, 2, 1, 2], lead, [[0, 0, 3, 0.9], [4, 0, 2, 0.55], [8, 0, 3, 0.85], [12, 7, 2, 0.6]], true);
+  }
+
+  function buildFog() {
+    const prog = [
+      { root: 38, tones: [50, 57, 64] }, { root: 43, tones: [55, 62, 69] },
+      { root: 45, tones: [57, 64, 69] }, { root: 41, tones: [53, 57, 62] },
+      { root: 38, tones: [50, 57, 64] }, { root: 43, tones: [55, 62, 69] },
+      { root: 40, tones: [52, 59, 64] }, { root: 45, tones: [57, 61, 66] },
+    ];
+    const lead = [
+      ev(0, 0, 74, 2), ev(0, 2, 76, 1), ev(0, 3, 79, 1),
+      ev(1, 0, 81, 1.5), ev(1, 2, 79, 1), ev(1, 3, 76, 1.5),
+      ev(2, 0, 81, 2), ev(2, 2, 76, 1), ev(2, 3, 74, 1),
+      ev(3, 0, 72, 2), ev(3, 3, 74, 1),
+      ev(4, 0, 74, 1.5), ev(4, 2, 79, 1), ev(4, 3, 81, 1),
+      ev(5, 0, 83, 1.5), ev(5, 2, 81, 1), ev(5, 3, 79, 1.5),
+      ev(6, 0, 76, 2), ev(6, 2, 74, 1), ev(6, 3, 76, 1),
+      ev(7, 0, 78, 2.5), ev(7, 3, 76, 1.5),
+    ];
+    return genericTrack(prog, 80, [0, 1, 2, 1, 0, 2, 1, 2], lead, [[0, 0, 5, 0.85], [8, 0, 4, 0.6], [12, 7, 2, 0.55]], false);
+  }
+
+  function buildCity() {
+    const prog = [
+      { root: 41, tones: [53, 60, 65] }, { root: 48, tones: [55, 60, 64] },
+      { root: 46, tones: [53, 58, 63] }, { root: 43, tones: [55, 59, 62] },
+      { root: 41, tones: [53, 60, 65] }, { root: 48, tones: [55, 60, 64] },
+      { root: 44, tones: [52, 56, 61] }, { root: 40, tones: [52, 59, 64] },
+    ];
+    const lead = [
+      ev(0, 0, 77, 1.5), ev(0, 2, 76, 1), ev(0, 3, 74, 1.5),
+      ev(1, 0, 72, 2), ev(1, 2, 67, 1), ev(1, 3, 72, 1),
+      ev(2, 0, 74, 1.5), ev(2, 2, 70, 1), ev(2, 3, 74, 1),
+      ev(3, 0, 71, 2), ev(3, 3, 67, 1.5),
+      ev(4, 0, 77, 1.5), ev(4, 2, 81, 1), ev(4, 3, 79, 1),
+      ev(5, 0, 76, 2), ev(5, 2, 74, 1), ev(5, 3, 72, 1.5),
+      ev(6, 0, 73, 2), ev(6, 2, 71, 1), ev(6, 3, 68, 1),
+      ev(7, 0, 71, 2.5), ev(7, 3, 64, 1.5),
+    ];
+    return genericTrack(prog, 76, [0, null, 1, 2], lead, [[0, 0, 6, 0.8], [8, 0, 5, 0.55]], false);
+  }
+
+  function buildCrystal() {
+    const prog = [
+      { root: 45, tones: [57, 64, 69] }, { root: 52, tones: [59, 66, 71] },
+      { root: 40, tones: [52, 59, 64] }, { root: 47, tones: [55, 62, 67] },
+      { root: 45, tones: [57, 64, 69] }, { root: 52, tones: [59, 66, 71] },
+      { root: 49, tones: [56, 61, 66] }, { root: 43, tones: [55, 59, 62] },
+    ];
+    const lead = [
+      ev(0, 0, 81, 1), ev(0, 1, 83, 0.5), ev(0, 1.5, 81, 1), ev(0, 2.5, 79, 0.5), ev(0, 3, 76, 1),
+      ev(1, 0, 83, 1.5), ev(1, 2, 81, 0.5), ev(1, 2.5, 79, 1.5),
+      ev(2, 0, 76, 1), ev(2, 1, 79, 0.5), ev(2, 1.5, 81, 1), ev(2, 3, 83, 1),
+      ev(3, 0, 79, 1.5), ev(3, 2, 76, 0.5), ev(3, 2.5, 74, 1.5),
+      ev(4, 0, 81, 1), ev(4, 1, 83, 0.5), ev(4, 1.5, 81, 1), ev(4, 2.5, 84, 0.5), ev(4, 3, 81, 1),
+      ev(5, 0, 88, 1.5), ev(5, 2, 86, 0.5), ev(5, 2.5, 83, 1.5),
+      ev(6, 0, 85, 1), ev(6, 2, 83, 1), ev(6, 3, 81, 1),
+      ev(7, 0, 79, 2), ev(7, 2.5, 76, 1.5),
+    ];
+    return genericTrack(prog, 104, [0, 1, 2, 1], lead, [[0, 0, 3, 0.9], [6, 7, 2, 0.6], [8, 0, 3, 0.85], [14, 12, 2, 0.55]], true);
+  }
+
+  const MUSIC = { cavern: buildCavern(), menu: buildMenu(), grove: buildGrove(), town: buildTown(), crossroads: buildCrossroads(), boss: buildBoss(), fungal: buildFungal(), fog: buildFog(), city: buildCity(), crystal: buildCrystal() };
 
   /* ---------- محرك الصوت ---------- */
   const A = (HK.Audio = {

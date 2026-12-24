@@ -220,6 +220,7 @@ button { font-family: inherit; color: inherit; }
 .shop-label { font-size: 0.58em; font-weight: 700; color: #eef6fb; }
 .shop-desc { font-size: 0.48em; color: #9fb4c8; line-height: 1.7; margin-top: 0.15em; }
 .shop-hint { font-size: 0.44em; color: #7f97ae; text-align: center; margin-top: 0.5em; }
+.shop-travel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35em; padding-bottom: 0.5em; border-bottom: 0.05em dashed rgba(127,224,240,0.16); margin-bottom: 0.35em; }
 
 /* ===== التمائم ===== */
 .panel.wide { max-width: 32em; }
@@ -519,24 +520,44 @@ body:not(.touch-on) .mini-btn { display: none; }
 <input type="file" id="import-file" accept="application/json,.json" hidden>
 <script>
 window.__MANIFEST__ = {
-  "version": "fc22f64b64",
+  "version": "11e3baf672",
   "packs": {
     "core": "assets/packs/core.pack.js",
     "area.test": "assets/areas/test/area.pack.js",
     "area.dirtmouth": "assets/areas/dirtmouth/area.pack.js",
     "area.crossroads": "assets/areas/crossroads/area.pack.js",
-    "area.greenpath": "assets/areas/greenpath/area.pack.js"
+    "area.greenpath": "assets/areas/greenpath/area.pack.js",
+    "area.fungal": "assets/areas/fungal/area.pack.js",
+    "area.fogcanyon": "assets/areas/fogcanyon/area.pack.js",
+    "area.city": "assets/areas/city/area.pack.js",
+    "area.crystal": "assets/areas/crystal/area.pack.js"
   }
 };
 window.__OFFLINE_ASSETS__ = [
+  "assets/areas/city/area.pack.js",
+  "assets/areas/city/bg_far.png",
+  "assets/areas/city/bg_mid.png",
+  "assets/areas/city/tiles.png",
   "assets/areas/crossroads/area.pack.js",
   "assets/areas/crossroads/bg_far.png",
   "assets/areas/crossroads/bg_mid.png",
   "assets/areas/crossroads/tiles.png",
+  "assets/areas/crystal/area.pack.js",
+  "assets/areas/crystal/bg_far.png",
+  "assets/areas/crystal/bg_mid.png",
+  "assets/areas/crystal/tiles.png",
   "assets/areas/dirtmouth/area.pack.js",
   "assets/areas/dirtmouth/bg_far.png",
   "assets/areas/dirtmouth/bg_mid.png",
   "assets/areas/dirtmouth/tiles.png",
+  "assets/areas/fogcanyon/area.pack.js",
+  "assets/areas/fogcanyon/bg_far.png",
+  "assets/areas/fogcanyon/bg_mid.png",
+  "assets/areas/fogcanyon/tiles.png",
+  "assets/areas/fungal/area.pack.js",
+  "assets/areas/fungal/bg_far.png",
+  "assets/areas/fungal/bg_mid.png",
+  "assets/areas/fungal/tiles.png",
   "assets/areas/greenpath/area.pack.js",
   "assets/areas/greenpath/bg_far.png",
   "assets/areas/greenpath/bg_mid.png",
@@ -556,7 +577,7 @@ window.__OFFLINE_ASSETS__ = [
   "assets/icons/icon-maskable-512.png",
   "assets/packs/core.pack.js"
 ];
-window.__BUILD__ = "fc22f64b64";
+window.__BUILD__ = "11e3baf672";
 
 </script>
 <script>
@@ -565,7 +586,7 @@ window.__BUILD__ = "fc22f64b64";
 (function () {
   "use strict";
   const HK = (window.HK = window.HK || {});
-  HK.VERSION = "0.2.0";
+  HK.VERSION = "0.3.0";
   HK.W = 480; HK.H = 270; HK.T = 16;
 
   HK.U = {
@@ -932,7 +953,87 @@ window.__BUILD__ = "fc22f64b64";
     return genericTrack(prog, 118, [0, 0, 1, 0, 2, 0, 1, 0], lead, [[0, 0, 3, 0.95], [4, 0, 2, 0.7], [8, 0, 3, 0.9], [12, 7, 2, 0.7]], true);
   }
 
-  const MUSIC = { cavern: buildCavern(), menu: buildMenu(), grove: buildGrove(), town: buildTown(), crossroads: buildCrossroads(), boss: buildBoss() };
+  function buildFungal() {
+    const prog = [
+      { root: 36, tones: [48, 55, 62] }, { root: 39, tones: [51, 58, 63] },
+      { root: 41, tones: [53, 60, 65] }, { root: 36, tones: [48, 55, 62] },
+      { root: 43, tones: [55, 62, 67] }, { root: 41, tones: [53, 60, 65] },
+      { root: 38, tones: [50, 57, 62] }, { root: 36, tones: [48, 55, 60] },
+    ];
+    const lead = [
+      ev(0, 0, 72, 1.5), ev(0, 1.5, 74, 0.5), ev(0, 2, 76, 1), ev(0, 3, 74, 1),
+      ev(1, 0, 75, 1.5), ev(1, 2, 74, 1), ev(1, 3, 72, 1.5),
+      ev(2, 0, 77, 1), ev(2, 1, 76, 1), ev(2, 2, 74, 1.5), ev(2, 3.5, 72, 0.5),
+      ev(3, 0, 72, 2), ev(3, 3, 69, 1),
+      ev(4, 0, 79, 1.5), ev(4, 2, 77, 1), ev(4, 3, 76, 1),
+      ev(5, 0, 75, 1.5), ev(5, 2, 74, 1), ev(5, 3, 72, 1.5),
+      ev(6, 0, 71, 2), ev(6, 2, 69, 1), ev(6, 3, 71, 1),
+      ev(7, 0, 72, 2.5), ev(7, 3, 67, 1.5),
+    ];
+    return genericTrack(prog, 96, [0, 2, 1, 2], lead, [[0, 0, 3, 0.9], [4, 0, 2, 0.55], [8, 0, 3, 0.85], [12, 7, 2, 0.6]], true);
+  }
+
+  function buildFog() {
+    const prog = [
+      { root: 38, tones: [50, 57, 64] }, { root: 43, tones: [55, 62, 69] },
+      { root: 45, tones: [57, 64, 69] }, { root: 41, tones: [53, 57, 62] },
+      { root: 38, tones: [50, 57, 64] }, { root: 43, tones: [55, 62, 69] },
+      { root: 40, tones: [52, 59, 64] }, { root: 45, tones: [57, 61, 66] },
+    ];
+    const lead = [
+      ev(0, 0, 74, 2), ev(0, 2, 76, 1), ev(0, 3, 79, 1),
+      ev(1, 0, 81, 1.5), ev(1, 2, 79, 1), ev(1, 3, 76, 1.5),
+      ev(2, 0, 81, 2), ev(2, 2, 76, 1), ev(2, 3, 74, 1),
+      ev(3, 0, 72, 2), ev(3, 3, 74, 1),
+      ev(4, 0, 74, 1.5), ev(4, 2, 79, 1), ev(4, 3, 81, 1),
+      ev(5, 0, 83, 1.5), ev(5, 2, 81, 1), ev(5, 3, 79, 1.5),
+      ev(6, 0, 76, 2), ev(6, 2, 74, 1), ev(6, 3, 76, 1),
+      ev(7, 0, 78, 2.5), ev(7, 3, 76, 1.5),
+    ];
+    return genericTrack(prog, 80, [0, 1, 2, 1, 0, 2, 1, 2], lead, [[0, 0, 5, 0.85], [8, 0, 4, 0.6], [12, 7, 2, 0.55]], false);
+  }
+
+  function buildCity() {
+    const prog = [
+      { root: 41, tones: [53, 60, 65] }, { root: 48, tones: [55, 60, 64] },
+      { root: 46, tones: [53, 58, 63] }, { root: 43, tones: [55, 59, 62] },
+      { root: 41, tones: [53, 60, 65] }, { root: 48, tones: [55, 60, 64] },
+      { root: 44, tones: [52, 56, 61] }, { root: 40, tones: [52, 59, 64] },
+    ];
+    const lead = [
+      ev(0, 0, 77, 1.5), ev(0, 2, 76, 1), ev(0, 3, 74, 1.5),
+      ev(1, 0, 72, 2), ev(1, 2, 67, 1), ev(1, 3, 72, 1),
+      ev(2, 0, 74, 1.5), ev(2, 2, 70, 1), ev(2, 3, 74, 1),
+      ev(3, 0, 71, 2), ev(3, 3, 67, 1.5),
+      ev(4, 0, 77, 1.5), ev(4, 2, 81, 1), ev(4, 3, 79, 1),
+      ev(5, 0, 76, 2), ev(5, 2, 74, 1), ev(5, 3, 72, 1.5),
+      ev(6, 0, 73, 2), ev(6, 2, 71, 1), ev(6, 3, 68, 1),
+      ev(7, 0, 71, 2.5), ev(7, 3, 64, 1.5),
+    ];
+    return genericTrack(prog, 76, [0, null, 1, 2], lead, [[0, 0, 6, 0.8], [8, 0, 5, 0.55]], false);
+  }
+
+  function buildCrystal() {
+    const prog = [
+      { root: 45, tones: [57, 64, 69] }, { root: 52, tones: [59, 66, 71] },
+      { root: 40, tones: [52, 59, 64] }, { root: 47, tones: [55, 62, 67] },
+      { root: 45, tones: [57, 64, 69] }, { root: 52, tones: [59, 66, 71] },
+      { root: 49, tones: [56, 61, 66] }, { root: 43, tones: [55, 59, 62] },
+    ];
+    const lead = [
+      ev(0, 0, 81, 1), ev(0, 1, 83, 0.5), ev(0, 1.5, 81, 1), ev(0, 2.5, 79, 0.5), ev(0, 3, 76, 1),
+      ev(1, 0, 83, 1.5), ev(1, 2, 81, 0.5), ev(1, 2.5, 79, 1.5),
+      ev(2, 0, 76, 1), ev(2, 1, 79, 0.5), ev(2, 1.5, 81, 1), ev(2, 3, 83, 1),
+      ev(3, 0, 79, 1.5), ev(3, 2, 76, 0.5), ev(3, 2.5, 74, 1.5),
+      ev(4, 0, 81, 1), ev(4, 1, 83, 0.5), ev(4, 1.5, 81, 1), ev(4, 2.5, 84, 0.5), ev(4, 3, 81, 1),
+      ev(5, 0, 88, 1.5), ev(5, 2, 86, 0.5), ev(5, 2.5, 83, 1.5),
+      ev(6, 0, 85, 1), ev(6, 2, 83, 1), ev(6, 3, 81, 1),
+      ev(7, 0, 79, 2), ev(7, 2.5, 76, 1.5),
+    ];
+    return genericTrack(prog, 104, [0, 1, 2, 1], lead, [[0, 0, 3, 0.9], [6, 7, 2, 0.6], [8, 0, 3, 0.85], [14, 12, 2, 0.55]], true);
+  }
+
+  const MUSIC = { cavern: buildCavern(), menu: buildMenu(), grove: buildGrove(), town: buildTown(), crossroads: buildCrossroads(), boss: buildBoss(), fungal: buildFungal(), fog: buildFog(), city: buildCity(), crystal: buildCrystal() };
 
   /* ---------- محرك الصوت ---------- */
   const A = (HK.Audio = {
@@ -1735,6 +1836,8 @@ window.__BUILD__ = "fc22f64b64";
             const above = ty > 0 ? room.tiles[(ty - 1) * room.cols + tx] : 0;
             idx = above === 1 ? ts.fill : ts.top;
           } else if (code === 2) idx = ts.platform;
+          else if (code === 4) idx = ts.breakable !== undefined ? ts.breakable : ts.top;
+          else if (code === 5) idx = ts.acid !== undefined ? ts.acid : ts.spikes;
           else idx = ts.spikes;
           ctx.drawImage(tImg, idx * cell, 0, cell, cell, tx * cell, ty * cell, cell, cell);
         }
@@ -1767,7 +1870,14 @@ window.__BUILD__ = "fc22f64b64";
       }
       if (room.def.bench) drawProp("bench", room.def.bench.col, room.def.bench.row);
       for (const sg of room.def.signs || []) drawProp("sign", sg.col, sg.row);
-
+      for (const st of room.def.stations || []) {
+        drawProp("station", st.col, st.row);
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.16 + 0.08 * Math.sin(time * 2.6 + st.col);
+        ctx.fillStyle = "#ffd58a";
+        ctx.beginPath(); ctx.ellipse((st.col + 0.5) * HK.T, (st.row + 1) * HK.T - 24, 14, 17, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
       // الشخصيات (NPC): أشكال مقنّعة ملوّنة
       for (const npc of room.def.npcs || []) {
         const nx = Math.round((npc.col + 0.5) * HK.T), ny = Math.round((npc.row + 1) * HK.T);
@@ -1988,7 +2098,8 @@ window.__BUILD__ = "fc22f64b64";
     solidAt(room, tx, ty) {
       if (tx < 0 || tx >= room.cols || ty >= room.rows) return true;
       if (ty < 0) return false;
-      return room.tiles[ty * room.cols + tx] === 1;
+      const c = room.tiles[ty * room.cols + tx];
+      return c === 1 || c === 4;
     },
 
     codeAtPx(room, px, py) {
@@ -2026,7 +2137,7 @@ window.__BUILD__ = "fc22f64b64";
         for (let tx = left; tx <= right; tx++) {
           const c = this.tileCode(room, tx, row);
           let land = false;
-          if (c === 1) land = true;
+          if (c === 1 || c === 4) land = true;
           else if (c === 2 && !body.dropThrough && prevBottom <= row * T + 0.6) { land = true; body.onPlatform = true; }
           if (land) { body.y = row * T - body.h; body.vy = 0; body.onGround = true; break; }
         }
@@ -2053,6 +2164,54 @@ window.__BUILD__ = "fc22f64b64";
       }
       return null;
     },
+
+  // كسر بلاطة قابلة للكسر (B) عند ضربها بضربة مسمار/اندفاع فائق — تُستبدل بهواء
+  breakTiles(room, rect, opts) {
+    const o = opts || {};
+    const tx0 = Math.floor(rect.x / T), tx1 = Math.floor((rect.x + rect.w - 0.01) / T);
+    const ty0 = Math.floor(rect.y / T), ty1 = Math.floor((rect.y + rect.h - 0.01) / T);
+    let broke = 0;
+    for (let ty = ty0; ty <= ty1; ty++) {
+      for (let tx = tx0; tx <= tx1; tx++) {
+        if (tx < 0 || tx >= room.cols || ty < 0 || ty >= room.rows) continue;
+        const idx = ty * room.cols + tx;
+        if (room.tiles[idx] !== 4) continue;
+        const cell = { x: tx * T, y: ty * T, w: T, h: T };
+        if (!HK.U.aabb(rect, cell)) continue;
+        room.tiles[idx] = 0;
+        broke++;
+        HK.Gfx.burst(tx * T + 8, ty * T + 8, 8, { colors: ["#c8d8e8", "#8ea3b8", "#5c7492"], speedMin: 30, speedMax: 110, life: 0.35, size: 2, gravity: 220 });
+        if (o.onBreak) o.onBreak(tx, ty);
+      }
+    }
+    return broke;
+  },
+
+  // أخضر: الحمض يضرّ مثل الأشواك لكن بمنطقة أكواد 5
+  acidHit(room, rect) {
+    const tx0 = Math.floor(rect.x / T), tx1 = Math.floor((rect.x + rect.w - 0.01) / T);
+    const ty0 = Math.floor(rect.y / T), ty1 = Math.floor((rect.y + rect.h - 0.01) / T);
+    for (let ty = ty0; ty <= ty1; ty++) {
+      for (let tx = tx0; tx <= tx1; tx++) {
+        if (this.tileCode(room, tx, ty) !== 5) continue;
+        const hz = { x: tx * T + 2, y: ty * T + 5, w: 12, h: 11, tx, ty };
+        if (HK.U.aabb(rect, hz)) return hz;
+      }
+    }
+    return null;
+  },
+
+  // إلصاق بالجدار: هل يوجد بلاطة صلبة بجانب المستطيل في اتجاه ما؟
+  wallTouch(room, rect) {
+    const midY = rect.y + rect.h * 0.5;
+    const ty = Math.floor(midY / T);
+    const rightTx = Math.floor((rect.x + rect.w + 1) / T);
+    const leftTx = Math.floor((rect.x - 1) / T);
+    let side = 0;
+    if (this.solidAt(room, rightTx, ty)) side = 1;
+    else if (this.solidAt(room, leftTx, ty)) side = -1;
+    return side;
+  },
   };
 })();
 
@@ -2073,7 +2232,12 @@ window.__BUILD__ = "fc22f64b64";
       this.masks = 5; this.maxMasks = 5; this.soul = 0; this.maxSoul = 99; this.geo = 0;
       this.nailLevel = 1;
       this.mods = (HK.Charms && HK.Charms.defaultMods) ? HK.Charms.defaultMods() : {};
+      this.lifeblood = 0; this.lifebloodMax = 0; this.shield = false;
       this.unlocked = { dash: true, spell: true, wallJump: false, superDash: false, doubleJump: false, dreamNail: false, shadeCloak: false };
+      this.spellsState = { spirit: 1, dive: 0, wraiths: 0 };
+      this.charge = 0; this.diveTimer = 0; this.wraithTimer = 0;
+      this.superActive = false;
+      this.wallSlide = 0; this.wallDir = 0; this.wallJumpCd = 0;
       this.anim = "idle"; this.animTime = 0;
       this.safeTimer = 0; this.lastSafe = { x: 0, y: 0 };
       this.deathTimer = 0; this.hitstop = 0;
@@ -2090,6 +2254,9 @@ window.__BUILD__ = "fc22f64b64";
       this.slashTimer = 0; this.slashDur = 0.16; this.slashDir = "side"; this.pogoSpikeId = -1;
       this.hurtTimer = 0; this.invuln = 0; this.dead = false; this.deathTimer = 0;
       this.spellCd = 0; this.castAnim = 0; this.casting = null; this.focusing = false;
+      this.charge = 0; this.diveTimer = 0; this.wraithTimer = 0;
+      this.superActive = false;
+      this.wallSlide = 0; this.wallDir = 0; this.wallJumpCd = 0;
       this.healPulse = 0;
     }
 
@@ -2106,6 +2273,16 @@ window.__BUILD__ = "fc22f64b64";
     rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
 
     gainSoul(n) { this.soul = Math.min(this.maxSoul, this.soul + n); }
+
+    heal(amount) {
+      if (this.lifeblood > 0) {
+        const use = Math.min(this.lifeblood, amount);
+        this.lifeblood -= use; amount -= use;
+      }
+      if (amount > 0) this.masks = Math.min(this.maxMasks, this.masks + amount);
+    }
+
+    totalMasks() { return this.masks + (this.lifeblood || 0); }
 
     update(dt) {
       const I = HK.Input, room = this.game.room;
@@ -2125,6 +2302,18 @@ window.__BUILD__ = "fc22f64b64";
       const dir = (I.held.has("right") ? 1 : 0) - (I.held.has("left") ? 1 : 0);
       const up = I.held.has("up"), down = I.held.has("down");
       if (I.pressed.has("jump")) this.jumpBuf = 0.13;
+      if (this.wallJumpCd > 0) this.wallJumpCd -= dt;
+
+      // ---------- شحن الضربة العظمى (أمسك زر الضربة) ----------
+      const chargeMax = (this.mods && this.mods.glory) ? 0.8 : 1.18;
+      if (I.held.has("attack") && this.attackCd <= 0 && this.attackTimer <= 0 && this.dashTimer <= 0 && !this.casting && !focusing) {
+        this.charge = Math.min(chargeMax, this.charge + dt);
+      }
+      if (I.pressed.has("attack") && this.charge >= chargeMax && this.attackCd <= 0) {
+        this.greatSlash();
+        this.charge = 0;
+      }
+      if (this.charge > 0 && !I.held.has("attack")) this.charge = Math.max(0, this.charge - dt * 2);
 
       // ---------- التعويذة / التركيز ----------
       const spellCost = (this.mods && this.mods.spellCost) || 33;
@@ -2175,29 +2364,81 @@ window.__BUILD__ = "fc22f64b64";
       }
       this.focusing = focusing;
 
+      // ---------- الاندفاع الفائق (أمسك L ثم اضغط K) ----------
+      if (I.pressed.has("dash") && this.unlocked.superDash && I.held.has("cast") && this.superCd <= 0 && (this.onGround || this.airDash) && dir !== 0) {
+        const charged1 = this.charge >= chargeMax;
+        const dirS = dir;
+        this.superActive = true;
+        this.superTimer = 0.42;
+        this.superCd = 1.4;
+        this.dashTimer = 0.42;
+        this.dashCd = Math.max(this.dashCd, 0.42);
+        this.dashDir = dirS; this.facing = dirS;
+        this.vx = dirS * 760; this.vy = 0;
+        this.attackTimer = 0; this.slashTimer = 0; this.dashDur = 0.42;
+        if (!this.onGround) this.airDash = false;
+        this.ghostTimer = 0;
+        HK.Audio.sfx("superDash");
+        HK.Gfx.addShake(2.5);
+        HK.Gfx.burst(this.cx, this.cy, 10, { colors: ["#f0b7d4", "#ffd3e8", "#ffffff"], speedMin: 30, speedMax: 130, life: 0.3, size: 2, add: true });
+        // كسر الجدران المشقوقة على الطريق
+        const front = { x: dirS > 0 ? this.x + this.w - 4 : this.x - 20, y: this.y, w: 24, h: this.h };
+        const broke = P.breakTiles(this.game.room, front, {});
+        if (broke > 0) { HK.Gfx.addShake(6); }
+        if (charged1) this.charge = 0;
+      }
+
       // ---------- الحركة ----------
       const control = this.hurtTimer <= 0;
       if (this.dashTimer > 0) {
         this.dashTimer -= dt;
-        this.vx = this.dashDir * this.dashSpeed; this.vy = 0;
+        if (this.superTimer > 0) this.superTimer -= dt;
+        this.vx = this.dashDir * (this.superActive ? 760 : this.dashSpeed); this.vy = this.diveTimer > 0 ? 520 : 0;
         this.ghostTimer -= dt;
         if (this.ghostTimer <= 0) { this.ghostTimer = 0.026; HK.Gfx.spawnGhost(this); }
-        if (this.dashTimer <= 0) { this.dashTimer = 0; this.vx = this.dashDir * this.baseSpeed * 0.9; }
+        if (this.dashTimer <= 0) {
+          this.dashTimer = 0; this.superActive = false;
+          this.vx = this.dashDir * this.baseSpeed * 0.9;
+        }
       } else if (focusing) {
         this.vx = 0;
         this.vy = Math.min(this.vy + this.gravity * dt, this.maxFall);
       } else if (control) {
+        // ----- القفز الجداري والانزلاق -----
+        this.wallSlide = 0; this.wallDir = 0;
+        if (this.unlocked.wallJump && !this.onGround && this.vy > -60) {
+          const ws = P.wallTouch(room, this.rect());
+          if (ws !== 0 && ((ws > 0 && dir >= 0) || (ws < 0 && dir <= 0))) {
+            this.wallSlide = ws; this.wallDir = ws;
+            this.vy = Math.min(this.vy, 55);
+            this.vx = ws * 14;
+            this.facing = ws;
+          }
+        }
         if (dir !== 0) this.facing = dir;
         const acc = this.onGround ? this.accel : this.airAccel;
         this.vx = U.approach(this.vx, dir * this.baseSpeed * ((this.mods && this.mods.runMult) || 1), acc * dt);
+        if (this.wallSlide !== 0 && dir === this.wallSlide) this.vx = this.wallSlide * 20;
 
-        if (this.jumpBuf > 0 && (this.onGround || this.coyote > 0)) {
-          if (down && this.onPlatform && this.onGround) {
-            this.dropTimer = 0.2; this.jumpBuf = 0; this.y += 2; this.onGround = false; this.onPlatform = false; this.vy = 30; this.coyote = 0;
-          } else {
-            this.vy = -this.jumpV; this.onGround = false; this.onPlatform = false; this.coyote = 0; this.jumpBuf = 0; this.jumpHeld = true;
+        if (this.jumpBuf > 0) {
+          if (this.onGround || this.coyote > 0) {
+            if (down && this.onPlatform && this.onGround) {
+              this.dropTimer = 0.2; this.jumpBuf = 0; this.y += 2; this.onGround = false; this.onPlatform = false; this.vy = 30; this.coyote = 0;
+            } else {
+              this.vy = -this.jumpV; this.onGround = false; this.onPlatform = false; this.coyote = 0; this.jumpBuf = 0; this.jumpHeld = true;
+              HK.Audio.sfx("jump");
+              HK.Gfx.burst(this.cx, this.bottom, 5, { colors: ["#8ea3b8", "#c8d8e8"], speedMin: 10, speedMax: 45, life: 0.28, size: 1, gravity: 30 });
+            }
+          } else if (this.unlocked.wallJump && this.wallSlide !== 0 && this.wallJumpCd <= 0) {
+            const away = -this.wallSlide;
+            this.vy = -this.jumpV * 0.98;
+            this.vx = away * 210;
+            this.facing = away;
+            this.jumpBuf = 0; this.jumpHeld = true;
+            this.wallJumpCd = 0.22;
+            this.onGround = false; this.onPlatform = false;
             HK.Audio.sfx("jump");
-            HK.Gfx.burst(this.cx, this.bottom, 5, { colors: ["#8ea3b8", "#c8d8e8"], speedMin: 10, speedMax: 45, life: 0.28, size: 1, gravity: 30 });
+            HK.Gfx.burst(this.cx + this.wallSlide * 6, this.cy, 5, { colors: ["#c8d8e8"], speedMin: 10, speedMax: 45, life: 0.25, size: 1 });
           }
         }
         if (this.jumpHeld && !I.held.has("jump")) {
@@ -2206,17 +2447,27 @@ window.__BUILD__ = "fc22f64b64";
         }
 
         if (I.pressed.has("dash") && this.dashCd <= 0 && (this.onGround || this.airDash) && this.unlocked.dash) {
-          this.dashDir = dir !== 0 ? dir : this.facing; this.facing = this.dashDir;
-          this.dashTimer = this.dashDur; this.dashCd = this.dashCdMax * ((this.mods && this.mods.dashCdMult) || 1); this.vy = 0; this.dropTimer = 0;
-          this.vx = this.dashDir * this.dashSpeed;
-          if (!this.onGround) this.airDash = false;
-          this.ghostTimer = 0; this.attackTimer = 0; this.slashTimer = 0;
-          HK.Audio.sfx("dash");
-          HK.Gfx.burst(this.cx, this.cy, 7, { colors: ["#9fe6f2", "#5f9fb5", "#d8f7ff"], speedMin: 30, speedMax: 110, life: 0.25, size: 2, add: true });
+          // اندفاع سفلي (Dashmaster) — ينزل بسرعة ولا يلغي الاندفاع الجانبي
+          if (down && this.mods && this.mods.downDash && !this.onGround) {
+            this.dashTimer = 0.16; this.dashCd = this.dashCdMax * ((this.mods && this.mods.dashCdMult) || 1);
+            this.diveTimer = 0.16;
+            this.vx = 0; this.vy = 520; this.dropTimer = 0;
+            if (!this.onGround) this.airDash = false;
+            this.ghostTimer = 0; this.attackTimer = 0; this.slashTimer = 0;
+            HK.Audio.sfx("dash");
+          } else {
+            this.dashDir = dir !== 0 ? dir : this.facing; this.facing = this.dashDir;
+            this.dashTimer = this.dashDur; this.dashCd = this.dashCdMax * ((this.mods && this.mods.dashCdMult) || 1); this.vy = 0; this.dropTimer = 0;
+            this.vx = this.dashDir * this.dashSpeed;
+            if (!this.onGround) this.airDash = false;
+            this.ghostTimer = 0; this.attackTimer = 0; this.slashTimer = 0;
+            HK.Audio.sfx("dash");
+            HK.Gfx.burst(this.cx, this.cy, 7, { colors: ["#9fe6f2", "#5f9fb5", "#d8f7ff"], speedMin: 30, speedMax: 110, life: 0.25, size: 2, add: true });
+          }
         }
         if (this.dashTimer <= 0) this.vy = Math.min(this.vy + this.gravity * dt, this.maxFall);
 
-        if (I.pressed.has("attack") && this.attackCd <= 0) {
+        if (I.pressed.has("attack") && this.attackCd <= 0 && this.charge < chargeMax) {
           this.attackDir = up ? "up" : (down ? "down" : "side");
           this.attackTimer = 0.14; this.attackCd = 0.33 * ((this.mods && this.mods.attackCdMult) || 1); this.attackId++; this.attackHits.clear();
           this.slashDir = this.attackDir; this.slashTimer = 0.16; this.slashDur = 0.16;
@@ -2231,6 +2482,16 @@ window.__BUILD__ = "fc22f64b64";
       const prevVy = this.vy, wasGround = this.onGround;
       this.dropThrough = this.dropTimer > 0;
       P.move(this, room, dt);
+      if (this.superActive) {
+        // كسر الجدران أثناء الاندفاع الفائق المستمر
+        const front = this.facing > 0 ? { x: this.x + this.w - 4, y: this.y + 2, w: 22, h: this.h - 4 } : { x: this.x - 18, y: this.y + 2, w: 22, h: this.h - 4 };
+        const broke2 = P.breakTiles(room, front, {});
+        if (broke2 > 0) { HK.Gfx.addShake(6); HK.Audio.sfx("slashHit"); }
+      }
+      if (this.diveTimer > 0) {
+        this.diveTimer -= dt;
+        if (this.diveTimer <= 0) this.vy = Math.min(this.vy, 200);
+      }
       if (this.onGround) {
         this.coyote = 0.1;
         if (this.dashTimer <= 0) { this.airDash = true; this.jumpHeld = false; }
@@ -2251,17 +2512,27 @@ window.__BUILD__ = "fc22f64b64";
         }
       }
 
-      // ---------- الأشواك ----------
+      // ---------- الأشواك والحمض ----------
       const hz = P.hazardHit(room, { x: this.x + 2, y: this.y + 4, w: this.w - 4, h: this.h - 4 });
-      if (hz && this.invuln <= 0 && this.hurtTimer <= 0) {
-        this.takeDamage(1, hz.x + hz.w / 2);
+      const az = P.acidHit(room, { x: this.x + 2, y: this.y + 4, w: this.w - 4, h: this.h - 4 });
+      const danger = hz || az;
+      if (danger && this.invuln <= 0 && this.hurtTimer <= 0) {
+        this.takeDamage(1, danger.x + danger.w / 2);
         if (!this.dead) {
           this.x = this.lastSafe.x; this.y = this.lastSafe.y; this.vx = 0; this.vy = 0; this.dashTimer = 0;
+          this.superActive = false; this.diveTimer = 0;
           this.invuln = Math.max(this.invuln, 1.3);
           HK.Gfx.burst(this.cx, this.cy, 10, { colors: ["#9fe6f2", "#ffffff"], speedMin: 20, speedMax: 90, life: 0.3, size: 2, add: true });
         }
       }
       if (this.dead) { this.updateAnim(); return; }
+
+      // ---------- كسر الجدران بضربات المسمار ----------
+      if (this.attackTimer > 0) {
+        const abox = this.attackBox();
+        const broke = P.breakTiles(room, abox, {});
+        if (broke > 0) { HK.Audio.sfx("slashHit"); this.gainSoul(6); }
+      }
 
       // ---------- الضربة ----------
       if (this.attackTimer > 0) this.resolveAttack();
@@ -2270,11 +2541,34 @@ window.__BUILD__ = "fc22f64b64";
       if (this.invuln <= 0 && this.hurtTimer <= 0) {
         const pr = this.rect();
         for (const e of this.game.enemies) {
-          if (!e.alive) continue;
+          if (!e.alive || e._companion) continue;
           if (U.aabb(pr, e.rect())) { this.takeDamage(e.def.damage, e.x + e.w / 2); break; }
         }
       }
       this.updateAnim();
+    }
+
+    greatSlash() {
+      this.attackCd = 0.5;
+      this.attackDir = this.facing > 0 ? "side" : "side";
+      this.slashTimer = 0.22; this.slashDur = 0.22; this.slashDir = "side";
+      this.attackTimer = 0.18; this.attackId++; this.attackHits.clear();
+      this._greatSlash = true;
+      const big = { x: this.facing > 0 ? this.x + this.w - 3 : this.x - 59, y: this.y - 8, w: 62, h: 40 };
+      const dmg0 = Math.round(((this.mods && this.mods.nailDamage) || 5) * 2.2);
+      for (const e of this.game.enemies) {
+        if (!e.alive || e._companion || this.attackHits.has(e)) continue;
+        if (!U.aabb(big, e.rect())) continue;
+        this.attackHits.add(e);
+        e.takeDamage(dmg0, this.facing, this);
+        this.gainSoul((this.mods && this.mods.soulGain) || 11);
+        HK.Gfx.burst(e.x + e.w / 2, e.y + e.h / 2, 14, { colors: ["#ffffff", "#9fe6f2", "#ffd58a"], speedMin: 50, speedMax: 180, life: 0.35, size: 2, add: true });
+      }
+      P.breakTiles(this.game.room, big, {});
+      HK.Gfx.addShake(5); this.game.hitstop = Math.max(this.game.hitstop, 0.08);
+      HK.Audio.sfx("slashHit"); HK.Audio.sfx("pogo");
+      this.vx += this.facing * 140;
+      this._greatSlash = false;
     }
 
     attackBox() {
@@ -2324,12 +2618,46 @@ window.__BUILD__ = "fc22f64b64";
       this.casting = null; this.focusing = false;
       const cost = (this.mods && this.mods.spellCost) || 33;
       if (this.soul < cost) { HK.Audio.sfx("castFail"); return; }
+      const I = HK.Input;
+      const up = I.held.has("up"), down = I.held.has("down");
+      const spells = this.spellsState || { spirit: 1, dive: 0, wraiths: 0 };
       this.soul -= cost; this.spellCd = 0.38; this.castAnim = 0.26;
       this.attackTimer = 0; this.slashTimer = 0;
       if (dir !== 0) this.facing = dir;
-      const sx = this.cx + this.facing * 14, sy = this.cy - 2;
       let dmg = (this.mods && this.mods.spellDamage) || 15;
       if (this.mods && this.mods.fury && this.masks <= 1) dmg = Math.round(dmg * 1.5);
+      // هبوط ارتطامي (Desolate Dive / Descending Dark): تعويذة + أسفل
+      if (down && spells.dive > 0 && !this.onGround) {
+        const upg = spells.dive >= 2;
+        this.vy = upg ? 780 : 640; this.vx = 0;
+        this.diveTimer = 0.5;
+        this._diveDmg = upg ? 26 : 15;
+        this.attackTimer = 0; this.slashTimer = 0;
+        HK.Audio.sfx("spell"); HK.Gfx.addShake(3);
+        HK.Gfx.burst(this.cx, this.cy, 10, { colors: ["#bff4ff", "#6fd6ea", "#ffffff"], speedMin: 30, speedMax: 110, life: 0.3, size: 2, add: true });
+        return;
+      }
+      // صرخة عائمة (Howling Wraiths / Abyss Shriek): تعويذة + أعلى
+      if (up && spells.wraiths > 0 && !this.onGround) {
+        const upg = spells.wraiths >= 2;
+        const hitDmg = upg ? 24 : 16;
+        const range = upg ? 96 : 78;
+        let hit = 0;
+        for (const e of this.game.enemies) {
+          if (!e.alive || e._companion) continue;
+          const ex = e.x + e.w / 2, ey = e.y + e.h / 2;
+          const dx = Math.abs(ex - this.cx), dy = this.cy - ey;
+          if (dx < range && dy > -6 && dy < range) {
+            e.takeDamage(hitDmg, ex >= this.cx ? 1 : -1, this);
+            hit++;
+            HK.Gfx.burst(ex, ey, 8, { colors: ["#7fe0f0", "#ffffff"], speedMin: 30, speedMax: 120, life: 0.3, size: 2, add: true });
+          }
+        }
+        HK.Audio.sfx("spell"); HK.Gfx.addShake(hit ? 4.5 : 2);
+        HK.Gfx.burst(this.cx, this.cy - 18, 12, { colors: ["#7fe0f0", "#bff4ff", "#ffffff"], speedMin: 40, speedMax: 140, life: 0.35, size: 2, add: true });
+        return;
+      }
+      const sx = this.cx + this.facing * 14, sy = this.cy - 2;
       this.game.projectiles.push(new HK.Projectile(this.game, sx, sy, this.facing, dmg));
       HK.Audio.sfx("spell"); HK.Gfx.addShake(2.2);
       HK.Gfx.burst(sx, sy, 8, { colors: ["#bff4ff", "#6fd6ea", "#ffffff"], speedMin: 20, speedMax: 90, life: 0.25, size: 2, add: true });
@@ -2337,8 +2665,33 @@ window.__BUILD__ = "fc22f64b64";
 
     takeDamage(amount, sourceX) {
       if (this.dead || this.invuln > 0) return;
+      // درع بالدر (Baldur Shell): يمتص أول ضربة أثناء التركيز/الشحن
+      if (this.mods && this.mods.baldur && (this.focusing || this.charge > 0.35)) {
+        this.invuln = Math.max(this.invuln, 0.9);
+        this.flashShield = 0.4;
+        HK.Gfx.burst(this.cx, this.cy, 12, { colors: ["#ffd58a", "#ffffff"], speedMin: 40, speedMax: 130, life: 0.3, size: 2, add: true });
+        HK.Audio.sfx("slashHit");
+        if (this.casting) this.casting = null;
+        this.focusing = false;
+        return;
+      }
+      // دم الحياة يمتص الضرر أولًا
+      if (this.lifeblood > 0) {
+        this.lifeblood -= 1;
+        this.invuln = (this.mods && this.mods.invulnTime) || 1.35; this.hurtTimer = 0.26;
+        this.casting = null; this.focusing = false; this.dashTimer = 0; this.charge = 0;
+        this.vx = (this.cx < sourceX ? -1 : 1) * 190 * ((this.mods && this.mods.knockbackMult) || 1); this.vy = -230;
+        this.onGround = false; this.onPlatform = false;
+        this.game.hitstop = Math.max(this.game.hitstop, 0.06); this.game.flash = 0.2;
+        HK.Gfx.addShake(6.5); HK.Audio.sfx("hurt");
+        HK.Gfx.burst(this.cx, this.cy, 12, { colors: ["#ff8a8a", "#ffffff", "#cfe3f2"], speedMin: 30, speedMax: 140, life: 0.35, size: 2 });
+        if (HK.Charms && HK.Charms.onHurt) HK.Charms.onHurt(this);
+        return;
+      }
+      const wasDead = this.masks <= 0;
       this.masks -= amount; this.invuln = (this.mods && this.mods.invulnTime) || 1.35; this.hurtTimer = 0.26;
-      this.casting = null; this.focusing = false; this.dashTimer = 0;
+      this.casting = null; this.focusing = false; this.dashTimer = 0; this.charge = 0;
+      this.superActive = false; this.diveTimer = 0;
       this.attackTimer = 0; this.slashTimer = 0; this.dropTimer = 0;
       const kb = (this.mods && this.mods.knockbackMult) || 1;
       this.vx = (this.cx < sourceX ? -1 : 1) * 190 * kb; this.vy = -230;
@@ -2415,6 +2768,101 @@ window.__BUILD__ = "fc22f64b64";
         }
         return;
       }
+      if (kind === "lobber") {
+        this.vx = this.dir * d.speed;
+        this.vy = Math.min(this.vy + 1200 * dt, 620);
+        this.dropThrough = false;
+        P.move(this, room, dt);
+        if (this.hitWall) this.dir *= -1;
+        if (this.onGround) {
+          const aheadX = this.dir > 0 ? this.x + this.w + 1 : this.x - 2;
+          const c = P.codeAtPx(room, aheadX, this.y + this.h + 3);
+          if (c !== 1 && c !== 2) this.dir *= -1;
+        }
+        this.shootT -= dt;
+        const p = this.game.player;
+        if (p && !p.dead && this.shootT <= 0) {
+          const dx = p.cx - (this.x + this.w / 2);
+          const distX = Math.abs(dx);
+          if (distX < 230) {
+            const dir = dx >= 0 ? 1 : -1;
+            this.dir = dir;
+            const vx = dir * 165, vy = -330;
+            this.game.eprojectiles.push(new HK.EnemyProjectile(this.game, this.x + this.w / 2 + dir * 8, this.y - 2, vx, vy, 1, "#ffb454"));
+            HK.Audio.sfx("spit");
+            this.shootT = 2.8;
+          } else this.shootT = 0.6;
+        }
+        return;
+      }
+      if (kind === "bomber") {
+        this.vx = this.dir * d.speed;
+        this.vy = Math.min(this.vy + 1200 * dt, 620);
+        this.dropThrough = false;
+        P.move(this, room, dt);
+        if (this.hitWall) this.dir *= -1;
+        if (this.onGround) {
+          const aheadX = this.dir > 0 ? this.x + this.w + 1 : this.x - 2;
+          const c = P.codeAtPx(room, aheadX, this.y + this.h + 3);
+          if (c !== 1 && c !== 2) this.dir *= -1;
+        }
+        const p = this.game.player;
+        if (p && !p.dead && Math.abs(p.cx - this.x) < 52 && Math.abs(p.cy - this.cy) < 44) this.explodeNear();
+        return;
+      }
+      if (kind === "sniper") {
+        this.vx = 0;
+        this.vy = Math.min(this.vy + 1200 * dt, 600);
+        this.dropThrough = false;
+        P.move(this, room, dt);
+        this.shootT -= dt;
+        const p = this.game.player;
+        if (p && !p.dead && this.shootT <= 0) {
+          const dx = p.cx - (this.x + this.w / 2), dy = p.cy - (this.y + this.h / 2);
+          const dist = Math.hypot(dx, dy);
+          if (dist < 300 && Math.abs(dy) < 60) {
+            const dir = dx >= 0 ? 1 : -1;
+            this.dir = dir;
+            const vx = dir * 340, vy = U.clamp(dy * 0.7, -90, 90);
+            const proj = new HK.EnemyProjectile(this.game, this.x + this.w / 2 + dir * 12, this.y + 5, vx, vy, 1, "#ffd58a");
+            proj.gravity = 60;
+            this.game.eprojectiles.push(proj);
+            HK.Audio.sfx("spit");
+            this.shootT = 3;
+          } else this.shootT = 0.7;
+        }
+        return;
+      }
+      if (kind === "chargere") {
+        if (this.state === "charge") {
+          this.vx = this.dir * 300;
+          this.vy = Math.min(this.vy + 900 * dt, 500);
+          this.dropThrough = false;
+          P.move(this, room, dt);
+          this._chargeT -= dt;
+          if (this.hitWall || this._chargeT <= 0) { this.state = "idle"; this.stunT = 0.9; }
+          if (!this.onGround) this.vx = this.dir * 300;
+        } else {
+          this.vx = this.dir * d.speed;
+          this.vy = Math.min(this.vy + 1200 * dt, 620);
+          this.dropThrough = false;
+          P.move(this, room, dt);
+          if (this.hitWall) this.dir *= -1;
+          if (this.onGround) {
+            const aheadX = this.dir > 0 ? this.x + this.w + 1 : this.x - 2;
+            const c = P.codeAtPx(room, aheadX, this.y + this.h + 3);
+            if (c !== 1 && c !== 2) this.dir *= -1;
+          }
+          const p = this.game.player;
+          if (p && !p.dead && Math.abs(p.cx - this.x) < 150 && Math.abs(p.cy - this.cy) < 42) {
+            this.dir = p.cx > this.x ? 1 : -1;
+            this.state = "charge"; this._chargeT = 0.8;
+            HK.Audio.sfx("dash");
+          }
+          if (this.stunT > 0) this.stunT -= dt;
+        }
+        return;
+      }
       if (kind === "hopper") {
         this.kindT -= dt;
         const p = this.game.player;
@@ -2451,15 +2899,33 @@ window.__BUILD__ = "fc22f64b64";
       }
     }
 
+    explodeNear() {
+      if (!this.alive) return;
+      this.alive = false; this.respawnTimer = 0;
+      const cx = this.x + this.w / 2, cy = this.y + this.h / 2;
+      HK.Gfx.burst(cx, cy, 18, { colors: ["#ff9a6c", "#ffd58a", "#ffffff"], speedMin: 40, speedMax: 170, life: 0.4, size: 2, add: true });
+      HK.Gfx.addShake(5); HK.Audio.sfx("spellHit");
+      const p = this.game.player;
+      if (p && !p.dead && Math.hypot(p.cx - cx, p.cy - cy) < 58) p.takeDamage(1, cx);
+      for (const e of this.game.enemies) {
+        if (e === this || !e.alive || e._companion) continue;
+        if (Math.hypot(e.x + e.w / 2 - cx, e.y + e.h / 2 - cy) < 52) e.takeDamage(10, e.x > cx ? 1 : -1, p);
+      }
+      const rs = this.game.room.def.respawnEnemies;
+      if (rs) this.respawnTimer = rs;
+    }
+
     takeDamage(n, dir, player) {
       if (!this.alive) return;
       this.hp -= n; this.hitFlash = 0.12;
       if (this.hp <= 0) this.die(dir);
+      else if (this.def.kind === "bomber" && Math.random() < 0.4) this.explodeNear();
     }
 
     die(dir) {
       this.alive = false; this.hp = 0; this.vx = 0; this.vy = 0;
       if (this.game.stats) this.game.stats.kills = (this.game.stats.kills || 0) + 1;
+      if (this.def.kind === "bomber" && this._explodedByPlayer !== false) { /* انفجار صامت عند الموت */ }
       HK.Audio.sfx("enemyDie");
       HK.Gfx.burst(this.x + this.w / 2, this.y + this.h / 2, 14, { colors: ["#d7e0ea", "#8293a8", "#ffb454", "#ffffff"], speedMin: 30, speedMax: 150, life: 0.45, size: 2, gravity: 160 });
       const n = this.def.geo || 2;
@@ -2603,6 +3069,7 @@ window.__BUILD__ = "fc22f64b64";
   const NAIL_DMG = [5, 8, 11, 15];
 
   HK.Charms = {
+    _wombT: 0,
     defs() {
       const core = HK.PackManager && HK.PackManager.data.get("core");
       return (core && core.charms) || {};
@@ -2614,6 +3081,9 @@ window.__BUILD__ = "fc22f64b64";
         soulGain: 11, runMult: 1, dashCdMult: 1, attackCdMult: 1, rangeMult: 1,
         invulnTime: 1.35, knockbackMult: 1, magnetRadius: 64, geoMult: 1,
         compass: false, fury: false, thorns: false, grubsong: false,
+        baldur: false, lifebloodHeart: false, dashmaster: false,
+        spellTwister: false, shaman: false, glowingWomb: false, glory: false,
+        downDash: false,
       };
     },
     slotsUsed(game) {
@@ -2640,6 +3110,18 @@ window.__BUILD__ = "fc22f64b64";
         else if (id === "fury_of_fallen") m.fury = true;
         else if (id === "grubsong") m.grubsong = true;
         else if (id === "thorns_of_agony") m.thorns = true;
+        else if (id === "quick_focus") m.focusTime = 0.72;
+        else if (id === "baldur_shell") m.baldur = true;
+        else if (id === "lifeblood_heart") m.lifebloodHeart = true;
+        else if (id === "dashmaster") { m.dashCdMult = 0.65; m.downDash = true; m.dashmaster = true; }
+        else if (id === "heavy_blow") m.knockbackMult = 2.2;
+        else if (id === "quick_slash") m.attackCdMult = 0.8;
+        else if (id === "mark_of_pride") m.rangeMult = Math.max(m.rangeMult, 1.25);
+        else if (id === "spell_twister") { m.spellCost = 24; m.spellTwister = true; }
+        else if (id === "shaman_stone") { m.spellDamage = Math.round(m.spellDamage * 1.25); m.shaman = true; }
+        else if (id === "soul_eater") m.soulGain += 6;
+        else if (id === "glowing_womb") m.glowingWomb = true;
+        else if (id === "nailmasters_glory") m.glory = true;
       }
       p.mods = m;
       return m;
@@ -2687,7 +3169,56 @@ window.__BUILD__ = "fc22f64b64";
         }
       }
     },
-    onBench(player) { /* لا تأثيرات مقعد في تمائم المرحلة 2 */ },
+    onBench(player) {
+      if (!player) return;
+      if (player.mods && player.mods.lifebloodHeart) {
+        player.lifeblood = Math.min(2, player.lifebloodMax || 0);
+      }
+    },
+    update(dt) {
+      const g = HK.Game;
+      if (!g || !g.player || g.player.dead) return;
+      const p = g.player;
+      if (p.mods && p.mods.glowingWomb) {
+        this._wombT -= dt;
+        if (this._wombT <= 0 && p.soul >= 9) {
+          p.soul -= 9; this._wombT = 4.5;
+          const core = HK.PackManager.data.get("core");
+          const defF = core && core.enemies && core.enemies.floater;
+          if (defF) {
+            const e = new HK.Enemy(g, "floater", Object.assign({}, defF, { hp: 12, damage: 1, geo: 0 }), p.cx - 9, p.y - 20);
+            e._companion = true; e._compT = 8;
+            g.enemies.push(e);
+            HK.Gfx.burst(p.cx, p.cy, 10, { colors: ["#f3a7c8", "#ffffff"], speedMin: 20, speedMax: 80, life: 0.35, size: 2, add: true });
+          }
+        }
+      } else this._wombT = 0;
+      // رفقاء الرحم يطاردون الأعداء ثم يختفون
+      for (let i = g.enemies.length - 1; i >= 0; i--) {
+        const e = g.enemies[i];
+        if (!e._companion || !e.alive) continue;
+        e._compT -= dt;
+        if (e._compT <= 0) { e.alive = false; continue; }
+        let best = null, bestD = 1e9;
+        for (const o of g.enemies) {
+          if (o === e || o._companion || !o.alive) continue;
+          const dd = Math.hypot((o.x + o.w / 2) - (e.x + e.w / 2), (o.y + o.h / 2) - (e.y + e.h / 2));
+          if (dd < bestD) { bestD = dd; best = o; }
+        }
+        if (best && bestD < 200) {
+          const tx = best.x + best.w / 2, ty = best.y + best.h / 2;
+          const dx = tx - (e.x + e.w / 2), dy = ty - (e.y + e.h / 2);
+          const len = Math.hypot(dx, dy) || 1;
+          e.x += (dx / len) * 120 * dt; e.y += (dy / len) * 120 * dt;
+          e.dir = dx >= 0 ? 1 : -1;
+          if (bestD < 20 && e._hitCd <= 0) { best.takeDamage(6, dx >= 0 ? 1 : -1, p); e._hitCd = 1; e.alive = false; }
+        } else {
+          e.x += U.clamp(p.cx - (e.x + e.w / 2), -70 * dt, 70 * dt);
+          e.y += U.clamp((p.cy - 30) - (e.y + e.h / 2), -70 * dt, 70 * dt);
+        }
+        if (e._hitCd > 0) e._hitCd -= dt;
+      }
+    },
 
     /* ---------- واجهة التمائم ---------- */
     renderPanel() {
@@ -2749,7 +3280,9 @@ window.__BUILD__ = "fc22f64b64";
       this.state = "intro"; this.stateT = 0.7; this.atkCd = 1.4;
       this.phase = U.rand(0, 6.28); this.summonCd = 6; this.stun = 0;
       this.telegraph = false; this.diveVX = 0; this.diveVY = 0; this.grounded = false;
-      this.locking = true; this.floatY = y;
+      this.state = "idle"; this.stun = 0; this.telegraph = false;
+      this.mul = def.mul || 1;
+      this.enraged = !!def.enraged;
     }
     rect() { return { x: this.x, y: this.y, w: this.w, h: this.h }; }
     get cx() { return this.x + this.w / 2; }
@@ -2810,6 +3343,13 @@ window.__BUILD__ = "fc22f64b64";
       else if (pat === "mawlek") this._mawlek(dt, p);
       else if (pat === "hornet") this._hornet(dt, p);
       else if (pat === "charger") this._charger(dt, p);
+      else if (pat === "mantis") this._mantis(dt, p);
+      else if (pat === "uumuu") this._uumuu(dt, p);
+      else if (pat === "soul_master") this._soulMaster(dt, p);
+      else if (pat === "soul_warrior") this._soulWarrior(dt, p);
+      else if (pat === "watcher") this._watcher(dt, p);
+      else if (pat === "collector") this._collector(dt, p, {});
+      else if (pat === "crystal") this._crystal(dt, p);
       else this.groundMove(dt);
     }
 
@@ -3020,7 +3560,360 @@ window.__BUILD__ = "fc22f64b64";
     takeDamage(n, dir, player) {
       if (!this.alive) return;
       this.hp -= n; this.hitFlash = 0.12;
+      // درع أومو: محمي حتى تُقتل القناديل الصغيرة المحيطة
+      if (this.def.pattern === "uumuu" && this._minionsAlive()) { this.hp += n; this.hitFlash = 0.04; HK.Gfx.burst(this.cx, this.cy, 4, { colors: ["#bfe2f2"], speedMin: 20, speedMax: 60, life: 0.2, size: 1, add: true }); return; }
       if (this.hp <= 0) this.die(dir);
+    }
+
+    _minionsAlive() {
+      return this.game.enemies.some((e) => e._uumuuMinion && e.alive);
+    }
+
+    _hopToward(dt, speed, hopV) {
+      if (this.onGround) { this.vy = -hopV; this.vx = this.dir * speed; }
+      this.groundMove(dt);
+    }
+
+    _mantis(dt, p) {
+      if (this.state === "intro") { this.groundMove(dt); if (this.stateT <= 0) this.setState("idle", 0.7); return; }
+      if (this.state === "idle") {
+        this.vx = this.dir * 55; this.groundMove(dt);
+        if (this.stateT <= 0) {
+          const d = this.distToPlayer();
+          const idx = this._slot || 0;
+          if (d < 170) this.setState("thrustWindup", 0.36);
+          else if (idx === 2) this.setState("rainCast", 0.5);
+          else this.setState("dashWindup", 0.4);
+        }
+        return;
+      }
+      if (this.state === "dashWindup" || this.state === "thrustWindup") {
+        this.telegraph = true; this.vx = 0; this.groundMove(dt);
+        if (this.stateT <= 0) { this.vx = this.dir * 390; this.setState("thrust", 0.22); HK.Audio.sfx("dash"); }
+        return;
+      }
+      if (this.state === "thrust") {
+        this.groundMove(dt);
+        if (this.stateT <= 0) {
+          this.setState("recover", U.rand(0.7, 1.2));
+          if (this._slot === 2) this.setState("rainCast", 0.5);
+        }
+        return;
+      }
+      if (this.state === "rainCast") {
+        this.telegraph = true; this.vx = 0; this.groundMove(dt);
+        if (this.stateT <= 0) {
+          if (p) {
+            this.game.eprojectiles.push(new HK.EnemyProjectile(this.game, p.cx - 30, this.y - 50, 0, 40, 1, "#ffb454"));
+            this.game.eprojectiles.push(new HK.EnemyProjectile(this.game, p.cx + 30, this.y - 50, 0, 40, 1, "#ffb454"));
+            HK.Audio.sfx("spit");
+          }
+          this.setState("recover", 0.9);
+        }
+        return;
+      }
+      this.vx = 0; this.groundMove(dt);
+      if (this.stateT <= 0) this.setState("idle", U.rand(0.5, 1.1));
+    }
+
+    _uumuu(dt, p) {
+      const hoverBase = this.home.y - this.h - 60;
+      if (this.state === "intro") {
+        this._spawnMinions();
+        this.flyMove(dt, hoverBase);
+        if (this.stateT <= 0) this.setState("hover", 1.2);
+        return;
+      }
+      if (this.state === "hover") {
+        this.telegraph = false;
+        this.flyMove(dt, hoverBase);
+        this.x = U.clamp(this.x + Math.sin(this.t * 0.7) * 40 * dt, 30, this.game.room.pxW - this.w - 30);
+        const minions = this.game.enemies.filter((e) => e._uumuuMinion && e.alive);
+        for (let i = 0; i < minions.length; i++) {
+          const m = minions[i];
+          const ang = this.t * 2.2 + (i * Math.PI * 2) / 3;
+          m.x = this.cx + Math.cos(ang) * 62 - m.w / 2;
+          m.y = this.cy + Math.sin(ang) * 44 - m.h / 2;
+          m.dir = Math.cos(ang) >= 0 ? 1 : -1;
+          m.t += dt;
+        }
+        if (this.stateT <= 0) {
+          const roll = Math.random();
+          if (roll < 0.4) this.setState("dashWindup", 0.5);
+          else this.setState("spitWindup", 0.45);
+        }
+        return;
+      }
+      if (this.state === "dashWindup") {
+        this.telegraph = true; this.flyMove(dt, hoverBase);
+        if (this.stateT <= 0 && p) {
+          const len = Math.hypot(p.cx - this.cx, p.cy - this.cy) || 1;
+          this.diveVX = ((p.cx - this.cx) / len) * 260;
+          this.diveVY = ((p.cy - this.cy) / len) * 260;
+          this.setState("dive", 0.7); HK.Audio.sfx("dash");
+        }
+        return;
+      }
+      if (this.state === "dive") {
+        this.x += this.diveVX * dt; this.y += this.diveVY * dt;
+        this.x = U.clamp(this.x, 18, this.game.room.pxW - this.w - 18);
+        this.y = U.clamp(this.y, 18, this.game.room.pxH - this.h - 20);
+        if (this.stateT <= 0) this.setState("hover", 1.4);
+        return;
+      }
+      if (this.state === "spitWindup") {
+        this.telegraph = true; this.flyMove(dt, hoverBase);
+        if (this.stateT <= 0) {
+          this.spitAtPlayer(220, false);
+          this.spitAtPlayer(200, true);
+          this.setState("hover", 1.3);
+        }
+        return;
+      }
+      this.setState("hover", 1);
+    }
+
+    _spawnMinions() {
+      if (this._minionsSpawned) return;
+      this._minionsSpawned = true;
+      const core = HK.PackManager.data.get("core");
+      const defF = core && core.enemies && core.enemies.floater;
+      if (!defF) return;
+      for (let i = 0; i < 3; i++) {
+        const m = new HK.Enemy(this.game, "floater", defF, this.cx - 9, this.cy - 30);
+        m._uumuuMinion = true;
+        this.game.enemies.push(m);
+      }
+    }
+
+    _soulMaster(dt, p) {
+      this._soulPhase = this._soulPhase || 1;
+      if (this.hp < this.maxHp * 0.55 && this._soulPhase === 1) {
+        this._soulPhase = 2;
+        HK.UI.toast("سيد الروح يستدعي كل قوته!", 2000);
+        HK.Audio.sfx("bossRoar");
+      }
+      const fast = this._soulPhase === 2 ? 0.62 : 1;
+      const hoverBase = this.home.y - this.h - 52;
+      if (this.state === "intro") { this.flyMove(dt, hoverBase); if (this.stateT <= 0) this.setState("hover", 0.9 * fast); return; }
+      if (this.state === "hover") {
+        this.flyMove(dt, hoverBase);
+        if (p) this.x += U.clamp((p.cx - this.w / 2) - this.x, -60 * dt, 60 * dt);
+        if (this.stateT <= 0) {
+          const roll = Math.random();
+          if (roll < 0.35) this.setState("slamWindup", 0.5 * fast);
+          else if (roll < 0.7) this.setState("spitWindup", 0.4 * fast);
+          else this.setState("teleport", 0.35 * fast);
+        }
+        return;
+      }
+      if (this.state === "spitWindup") {
+        this.telegraph = true; this.flyMove(dt, hoverBase);
+        if (this.stateT <= 0) {
+          const n = this._soulPhase === 2 ? 3 : 2;
+          for (let i = 0; i < n; i++) this.spitAtPlayer(200 + i * 25, i % 2 === 0);
+          this.setState("hover", U.rand(1, 1.6) * fast);
+        }
+        return;
+      }
+      if (this.state === "teleport") {
+        this.telegraph = true;
+        if (this.stateT <= 0) {
+          HK.Gfx.burst(this.cx, this.cy, 14, { colors: ["#7fe0f0", "#ffffff"], speedMin: 30, speedMax: 110, life: 0.35, size: 2, add: true });
+          if (p) {
+            const nx = U.clamp(p.cx + (p.cx > this.cx ? -120 : 120), 40, this.game.room.pxW - this.w - 40);
+            this.x = nx;
+          }
+          HK.Gfx.burst(this.cx, this.cy, 14, { colors: ["#7fe0f0", "#ffffff"], speedMin: 30, speedMax: 110, life: 0.35, size: 2, add: true });
+          HK.Audio.sfx("dash");
+          this.setState("hover", 0.7 * fast);
+        }
+        return;
+      }
+      if (this.state === "slamWindup") {
+        this.telegraph = true; this.flyMove(dt, hoverBase);
+        if (this.stateT <= 0) { this.setState("slam", 0.8); this.diveVY = 520;
+          if (p) this.diveVX = U.clamp((p.cx - this.cx) * 1.2, -260, 260);
+        }
+        return;
+      }
+      if (this.state === "slam") {
+        this.x += (this.diveVX || 0) * dt;
+        this.y += (this.diveVY || 520) * dt;
+        this.groundMove(dt);
+        if (this.onGround) {
+          this.shockwave();
+          this.setState("hover", 1.1 * fast);
+          this.y = hoverBase;
+        } else if (this.stateT <= 0) this.setState("hover", 1);
+        return;
+      }
+      this.setState("hover", 1);
+    }
+
+    _soulWarrior(dt, p) {
+      const m = this.mul || 0.72;
+      if (this.state === "intro") { this.groundMove(dt); if (this.stateT <= 0) this.setState("idle", 0.6 * m); return; }
+      if (this.state === "idle") {
+        this.vx = this.dir * 120; this.groundMove(dt);
+        if (this.stateT <= 0) {
+          const d = this.distToPlayer();
+          if (d < 190) this.setState("thrustWindup", 0.3 * m);
+          else this.setState("dashWindup", 0.35 * m);
+        }
+        return;
+      }
+      if (this.state === "dashWindup" || this.state === "thrustWindup") {
+        this.telegraph = true; this.vx = 0; this.groundMove(dt);
+        if (this.stateT <= 0) { this.vx = this.dir * 430; this.setState("thrust", 0.2 * m); HK.Audio.sfx("dash"); }
+        return;
+      }
+      if (this.state === "thrust") {
+        this.groundMove(dt);
+        if (this.stateT <= 0) this.setState("recover", U.rand(0.5, 0.9) * m);
+        return;
+      }
+      this.vx = 0; this.groundMove(dt);
+      if (this.stateT <= 0) this.setState("idle", U.rand(0.35, 0.7) * m);
+    }
+
+    _watcher(dt, p) {
+      if (this.state === "idle" || this.state === "intro") {
+        this.vx = 0; this.groundMove(dt);
+        const active = this.game.bossActive === this || this._watcherEngaged;
+        if (!active && this.distToPlayer() < 210) {
+          this._watcherEngaged = true;
+          if (this.game.bossActive !== this) { this.game.bossActive = this; HK.UI.showBossBar(this.def.name, this.hp / this.maxHp); }
+          HK.UI.toast("فرسان الحراس يستيقظون!", 1800);
+          HK.Audio.sfx("bossRoar");
+          if (this.game.area) HK.Audio.setMusic("boss");
+          this.setState("idle", 0.7);
+        }
+        if (this._watcherEngaged && this.stateT <= 0) this.setState("rollWindup", 0.45);
+        return;
+      }
+      if (this.state === "rollWindup") {
+        this.telegraph = true; this.vx = 0; this.groundMove(dt);
+        if (this.stateT <= 0) { this.setState("roll", 1.6); this._rollDir = this.dir; HK.Audio.sfx("dash"); }
+        return;
+      }
+      if (this.state === "roll") {
+        this.vx = (this._rollDir || this.dir) * 270;
+        this.groundMove(dt);
+        HK.Gfx.burst(this.cx + this._rollDir * -10, this.bottom - 4, 1, { colors: ["#c8d8e8"], speedMin: 10, speedMax: 40, life: 0.2, size: 1 });
+        if (this.hitWall || this.stateT <= 0) this.setState("recover", 0.9);
+        return;
+      }
+      if (this.state === "recover") {
+        this.telegraph = false; this.vx = 0; this.groundMove(dt);
+        if (this.stateT <= 0) this.setState("rollWindup", U.rand(0.4, 0.8));
+        return;
+      }
+      this.setState("idle", 0.5);
+    }
+
+    _collector(dt, p, opt) {
+      if (this.state === "intro") { this.groundMove(dt); if (this.stateT <= 0) this.setState("idle", 0.8); return; }
+      if (this.state === "idle") {
+        this._hopToward(dt, 90, 420);
+        if (this.stateT <= 0) {
+          const roll = Math.random();
+          if (roll < 0.45 && this.summonCd <= 0) this.setState("summon", 0.45);
+          else if (roll < 0.7) this.setState("spitWindup", 0.4);
+          else this.setState("idle", U.rand(0.6, 1.1));
+        }
+        return;
+      }
+      if (this.state === "spitWindup") {
+        this.telegraph = true; this.groundMove(dt);
+        if (this.stateT <= 0) { this.spitAtPlayer(190, true); this.setState("idle", U.rand(0.8, 1.3)); }
+        return;
+      }
+      if (this.state === "summon") {
+        this.telegraph = true; this.groundMove(dt);
+        if (this.stateT <= 0) {
+          this.summonCd = 9;
+          HK.Audio.sfx("bossRoar");
+          const core = HK.PackManager.data.get("core");
+          const defs = core && core.enemies;
+          const types = ["flyer", "hopper", "crawler"];
+          const t = types[Math.floor(Math.random() * types.length)];
+          const defE = defs && defs[t];
+          if (defE) {
+            const e = new HK.Enemy(this.game, t, defE, this.cx - defE.w / 2, this.y - 10);
+            e._collectorSummon = true;
+            this.game.enemies.push(e);
+            HK.Gfx.burst(this.cx, this.cy, 12, { colors: ["#e8d9a8", "#ffffff"], speedMin: 30, speedMax: 100, life: 0.35, size: 2, add: true });
+          }
+          this.setState("idle", 1.2);
+        }
+        return;
+      }
+      this.groundMove(dt);
+      if (this.stateT <= 0) this.setState("idle", 0.9);
+    }
+
+    _crystal(dt, p) {
+      const enr = this.enraged;
+      const speedMul = enr ? 1.4 : 1;
+      if (this.state === "intro") { this.groundMove(dt); if (this.stateT <= 0) this.setState("idle", 0.8); return; }
+      if (this.state === "idle") {
+        this.vx = this.dir * 30; this.groundMove(dt);
+        if (this.stateT <= 0) {
+          const roll = Math.random();
+          if (roll < 0.5) this.setState("beamWindup", 0.6 / speedMul);
+          else if (roll < 0.75) this.setState("hopWindup", 0.4 / speedMul);
+          else this.setState("spitWindup", 0.4 / speedMul);
+        }
+        return;
+      }
+      if (this.state === "beamWindup") {
+        this.telegraph = true; this.vx = 0; this.groundMove(dt);
+        if (this.stateT <= 0) {
+          this.setState("beam", 0.55 / speedMul);
+          const n = enr ? 3 : 2;
+          if (p) {
+            for (let i = 0; i < n; i++) {
+              const px = p.cx + (i - (n - 1) / 2) * 46;
+              this.game.eprojectiles.push(new HK.EnemyProjectile(this.game, px, this.y - 70, 0, 70, 1, "#ffb7d4"));
+            }
+          }
+          HK.Audio.sfx("spit");
+        }
+        return;
+      }
+      if (this.state === "beam") {
+        this.groundMove(dt);
+        if (this.stateT <= 0) this.setState("idle", U.rand(0.7, 1.2) / speedMul);
+        return;
+      }
+      if (this.state === "hopWindup") {
+        this.telegraph = true; this.vx = 0; this.groundMove(dt);
+        if (this.stateT <= 0) { this.vy = -560; this.vx = this.dir * 170; this.setState("air", 2); }
+        return;
+      }
+      if (this.state === "air") {
+        this.groundMove(dt);
+        if (this.onGround && this.vy === 0) {
+          HK.Gfx.addShake(5);
+          this.game.eprojectiles.push(new HK.EnemyProjectile(this.game, this.cx - 30, this.bottom - 8, -120, -80, 1, "#ffb7d4"));
+          this.game.eprojectiles.push(new HK.EnemyProjectile(this.game, this.cx + 30, this.bottom - 8, 120, -80, 1, "#ffb7d4"));
+          HK.Audio.sfx("land");
+          this.setState("idle", 0.9);
+        } else if (this.stateT <= 0) this.setState("idle", 0.8);
+        return;
+      }
+      if (this.state === "spitWindup") {
+        this.telegraph = true; this.vx = 0; this.groundMove(dt);
+        if (this.stateT <= 0) {
+          const n = enr ? 3 : 2;
+          for (let i = 0; i < n; i++) this.spitAtPlayer(180 + i * 30, i % 2 === 0);
+          this.setState("idle", U.rand(0.8, 1.3) / speedMul);
+        }
+        return;
+      }
+      this.groundMove(dt);
+      if (this.stateT <= 0) this.setState("idle", 0.8);
     }
 
     die(dir) {
@@ -3140,7 +4033,10 @@ window.__BUILD__ = "fc22f64b64";
       g.shopOpen = true;
       HK.UI.setPrompt(null);
       nameEl.textContent = npc.name;
-      if (npc.lines && npc.lines[0]) {
+      if (npc.kind === "station") {
+        const q = HK.$("shop-line");
+        if (q) q.textContent = "جرس الغزال يرن... اختر محطة للسفر إليها. المحطات المكتشفة فقط.";
+      } else if (npc.lines && npc.lines[0]) {
         const q = HK.$("shop-line"); if (q) q.textContent = npc.lines[0];
       }
       this.renderShopItems();
@@ -3154,6 +4050,25 @@ window.__BUILD__ = "fc22f64b64";
       if (!itemsEl || !npc) return;
       if (geoEl) geoEl.textContent = "جيوك: " + (p ? p.geo : 0);
       itemsEl.innerHTML = "";
+      // أزرار سفر الغزال (تظهر في أي متجر/محطة)
+      const travelWrap = document.createElement("div");
+      travelWrap.className = "shop-travel";
+      const names = { dirt: "ديرتموث", cross: "مفترق الطرق", fungal: "قفار الفطريات", city: "مدينة الدموع" };
+      const known = ["dirt", "cross", "fungal", "city"].filter((s) => (g.stationsDiscovered || []).includes(s));
+      if (known.length) {
+        const lbl = document.createElement("div");
+        lbl.className = "shop-desc";
+        lbl.textContent = "سفر الغزال إلى:";
+        travelWrap.appendChild(lbl);
+        for (const sid of known) {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "btn small";
+          b.textContent = names[sid];
+          b.addEventListener("click", () => this.travelStag(sid));
+          travelWrap.appendChild(b);
+        }
+        itemsEl.appendChild(travelWrap);
+      }
       for (const item of npc.items || []) {
         const owned = this.itemOwned(item);
         const afford = p && p.geo >= item.price;
@@ -3187,6 +4102,29 @@ window.__BUILD__ = "fc22f64b64";
       this.renderShopItems();
       if (HK.UI.updateHud) HK.UI.updateHud(p);
       g.persistSave();
+    },
+
+    // ---------- محطات الغزلان ----------
+    travelStag(toId) {
+      const g = HK.Game;
+      const STATION_ROOMS = {
+        dirt: { area: "area.dirtmouth", room: "town", spawn: "station" },
+        cross: { area: "area.crossroads", room: "hub", spawn: "station" },
+        fungal: { area: "area.fungal", room: "village", spawn: "station" },
+        city: { area: "area.city", room: "entrance", spawn: "station" },
+      };
+      const known = STATION_ROOMS[toId];
+      if (!known) return;
+      const owned = (g.stationsDiscovered || []).includes(toId);
+      if (!owned) { HK.UI.toast("لم تكتشف هذه المحطة بعد — زرها سيرًا على الأقدام أولًا!", 2200); HK.Audio.sfx("error"); return; }
+      if (g.bossActive && g.bossActive.alive && g.bossActive.locking) { HK.UI.toast("لا سفر أثناء قتال الزعيم!", 1800); return; }
+      g.shopOpen = false;
+      this.closeShop();
+      g.startTransition(async () => {
+        await g.enterRoom(known.area, known.room, known.spawn, { invuln: 0.7 });
+        g.persistSave();
+        HK.UI.toast("وصلت عبر الغزال إلى المحطة", 1800);
+      });
     },
 
     closeShop() {
@@ -3224,7 +4162,7 @@ window.__BUILD__ = "fc22f64b64";
         const row = def.map[y] || "";
         for (let x = 0; x < this.cols; x++) {
           const ch = row[x];
-          this.tiles[y * this.cols + x] = ch === "#" ? 1 : ch === "=" ? 2 : ch === "^" ? 3 : 0;
+          this.tiles[y * this.cols + x] = ch === "#" ? 1 : ch === "=" ? 2 : ch === "^" ? 3 : ch === "B" ? 4 : ch === "~" ? 5 : 0;
         }
       }
     }
@@ -3418,17 +4356,17 @@ window.__BUILD__ = "fc22f64b64";
     validate(o) {
       if (!o || typeof o !== "object") return false;
       if (o.game !== undefined && o.game !== "hollow16") return false;
-      if ((o.v || 1) > 2) return false;
+      if ((o.v || 1) > 3) return false;
       if (typeof o.area !== "string" || typeof o.room !== "string" || !o.area || !o.room) return false;
       if (!/^area\.[a-z0-9_]+$/i.test(o.area)) return false;
       if (o.bench && (typeof o.bench.area !== "string" || typeof o.bench.room !== "string")) return false;
       return true;
     },
-    // ترحيل v1 ← v2 (حقول افتراضية آمنة، الأماكن القديمة ما تزال موجودة)
+    // ترحيل v1 ← v2 (حقول افتراضية آمنة، الأماكن القديمة ما تزال موجودة) + v3 (قدرات ومحطات)
     migrate(o) {
       const s = Object.assign({}, o);
       s.game = "hollow16";
-      s.v = 2;
+      s.v = 3;
       if (s.nailLevel === undefined) s.nailLevel = 1;
       if (s.notches === undefined) s.notches = 3;
       if (s.maxSoul === undefined) s.maxSoul = 99;
@@ -3441,6 +4379,14 @@ window.__BUILD__ = "fc22f64b64";
       s.unlocked.dash = s.unlocked.dash !== false;
       s.unlocked.spell = s.unlocked.spell !== false;
       if (!s.spells || typeof s.spells !== "object") s.spells = { spirit: 1, dive: 0, wraiths: 0 };
+      if ((o.v || 1) < 3) {
+        // ترحيل إلى v3: قدرات جديدة تُكتسب في العالم ولا تُمنح تلقائيًا
+        s.unlocked = s.unlocked || {};
+        if (s.unlocked.wallJump === undefined) s.unlocked.wallJump = false;
+        if (s.unlocked.superDash === undefined) s.unlocked.superDash = false;
+        if (s.stations === undefined) s.stations = [];
+      }
+      if (!Array.isArray(s.stations)) s.stations = [];
       if (!Array.isArray(s.grubs)) s.grubs = [];
       if (s.essence === undefined) s.essence = 0;
       if (s.paleOre === undefined) s.paleOre = 0;
@@ -3791,7 +4737,7 @@ window.__BUILD__ = "fc22f64b64";
       if (!assets.length) { status.textContent = "لا توجد ملفات للتنزيل"; return; }
       this._offBusy = true; e["btn-offline"].disabled = true;
       try {
-        const cache = await caches.open("hk16-v2");
+        const cache = await caches.open("hk16-v3");
         const base = location.href.split("#")[0].replace(/[^/]*$/, "");
         const ver = HK.PackManager.manifest.version || "0";
         let done = 0;
@@ -3832,6 +4778,7 @@ window.__BUILD__ = "fc22f64b64";
     player: null, enemies: [], pickups: [], projectiles: [], eprojectiles: [],
     // تقدّم اللاعب (يُحفَظ)
     flags: {}, charmOwned: [], charmEquipped: [], nailLevel: 1, notches: 3,
+    stationsDiscovered: [],
     vesselFragments: 0, essence: 0, paleOre: 0,
     stats: { deaths: 0, kills: 0, endings: [] },
     bossActive: null, shopOpen: false, mapOpen: false,
@@ -3989,6 +4936,7 @@ window.__BUILD__ = "fc22f64b64";
         HK.UI.showBossBar(this.bossActive.def.name, this.bossActive.hp / this.bossActive.maxHp);
       }
       if (!this.dialogOpen) this._updateInteract();
+      if (HK.Charms && HK.Charms.update) HK.Charms.update(dt);
       HK.Gfx.updateCamera(dt, p.cx, p.cy, this.room, false);
     },
 
@@ -4007,11 +4955,12 @@ window.__BUILD__ = "fc22f64b64";
       };
       for (const sg of room.def.signs || []) check("sign", sg.col, sg.row, sg, "قراءة اللافتة");
       if (room.def.bench) check("bench", room.def.bench.col, room.def.bench.row, room.def.bench, "الجلوس على المقعد (حفظ)", 32);
+      for (const st of room.def.stations || []) check("station", st.col, st.row, st, "رنين جرس الغزال (سفر)", 32);
       for (const g of room.def.gates || []) check("gate", g.col, g.row, g, "المرور: " + g.label, 30);
       for (const n of room.def.npcs || []) check("npc", n.col, n.row, n, "التحدث مع " + n.name, 32);
       for (const pk of room.def.pickups || []) {
         if (this.flags && this.flags["pickup_" + pk.id]) continue;
-        const lbl = pk.type === "grub" ? "تحرير اليرقة" : pk.type === "charm" ? "فتح الصندوق" : "أخذ الغنيمة";
+        const lbl = pk.type === "grub" ? "تحرير اليرقة" : pk.type === "charm" ? "فتح الصندوق" : pk.type === "ability" ? "أخذ القدرة" : pk.type === "spell" ? "تعلم التعويذة" : pk.type === "spellUpgrade" ? "ترقية التعويذة" : "أخذ الغنيمة";
         check("pickup", pk.col, pk.row, pk, lbl, 30);
       }
 
@@ -4034,6 +4983,8 @@ window.__BUILD__ = "fc22f64b64";
         this.useGate(it.payload);
       } else if (it.type === "npc") {
         HK.NPC.interact(it.payload);
+      } else if (it.type === "station") {
+        HK.NPC.openShop({ id: "station_" + it.payload.id, name: "محطة الغزلان", kind: "station", items: [], lines: [] });
       } else if (it.type === "pickup") {
         this.collectPickup(it.payload);
       }
@@ -4070,6 +5021,34 @@ window.__BUILD__ = "fc22f64b64";
         p.geo += amt;
         msg = "وجدت " + amt + " جيو!";
         HK.Audio.sfx("buy");
+      } else if (pk.type === "ability") {
+        if (pk.ability === "wallJump" && !p.unlocked.wallJump) {
+          p.unlocked.wallJump = true;
+          msg = "حصلت على «مخالب السرعوف»! اقفز نحو الجدار لتتسلقه، وحافظ على الاتجاه للانزلاق البطيء، واضغط قفزًا للانطلاق بعيدًا عن الجدار.";
+          HK.Audio.sfx("charmGet");
+        } else if (pk.ability === "superDash" && !p.unlocked.superDash) {
+          p.unlocked.superDash = true;
+          msg = "حصلت على «قلب الكريستال»! أمسك زر التعويذة (L) ثم اضغط الاندفاع (K) للاندفاع الفائق — يكسر الجدران المشقوقة.";
+          HK.Audio.sfx("charmGet");
+        } else {
+          msg = "قدرة معروفة لديك أصلًا.";
+        }
+      } else if (pk.type === "spell") {
+        p.spellsState = p.spellsState || { spirit: 1, dive: 0, wraiths: 0 };
+        const names = { dive: "«هبوط الانهيار»: تعويذة + أسفل في الهواء — غوص ارتطامي يكسر الأرضية!", wraiths: "«أشباح العواء»: تعويذة + أعلى في الهواء — صرخة روحية تفجر الأعداء حولك!" };
+        if (pk.spell && p.spellsState[pk.spell] === 0) {
+          p.spellsState[pk.spell] = 1;
+          msg = "تعلّمت تعويذة جديدة! " + (names[pk.spell] || "");
+          HK.Audio.sfx("charmGet");
+        } else msg = "تعويذة معروفة لديك.";
+      } else if (pk.type === "spellUpgrade") {
+        p.spellsState = p.spellsState || { spirit: 1, dive: 0, wraiths: 0 };
+        const names = { spirit: "«روح الظل» ترقّي روحك الأولى: أسرع وأقوى!", dive: "«هبوط الظلام» يرقّي غوصك: أسرع وأقوى!", wraiths: "«صرخة الهاوية» ترقّي صرختك: أوسع وأقوى!" };
+        if (pk.spell && p.spellsState[pk.spell] < 2) {
+          p.spellsState[pk.spell] = 2;
+          msg = "ترقية تعويذة! " + (names[pk.spell] || "");
+          HK.Audio.sfx("charmGet");
+        } else msg = "هذه التعويذة في أقصى قوتها.";
       } else {
         msg = "وجدت غنيمة!";
       }
@@ -4127,6 +5106,16 @@ window.__BUILD__ = "fc22f64b64";
       if (this.transitioning || this.busy) return;
       const to = gate.to;
       if (!to) return;
+      if (gate.requires && this.player) {
+        const req = gate.requires;
+        const ok = this.player.unlocked && this.player.unlocked[req];
+        if (!ok) {
+          const names = { wallJump: "مخالب السرعوف (قفار الفطريات)", superDash: "قلب الكريستال (قمة الكريستال)" };
+          HK.UI.toast("تحتاج: " + (names[req] || req) + " لعبور هذه البوابة", 2400);
+          HK.Audio.sfx("error");
+          return;
+        }
+      }
       if (this.bossActive && this.bossActive.alive && this.room && this.room.def.bossLock !== false) {
         HK.UI.toast("البوابة مغلقة... اهزم الحارس أولًا!", 2000);
         HK.Audio.sfx("error");
@@ -4227,24 +5216,60 @@ window.__BUILD__ = "fc22f64b64";
       HK.UI.hideBossBar();
       this.flags = this.flags || {};
       this.flags["visited_" + areaId + "/" + roomId] = true;
+      // اكتشاف محطات الغزلان في الغرفة
+      this.stationsDiscovered = this.stationsDiscovered || [];
+      for (const st of room.def.stations || []) {
+        if (!this.stationsDiscovered.includes(st.id)) this.stationsDiscovered.push(st.id);
+      }
 
       // زعيم الغرفة (إن لم يُهزَم بعد)
       let bossToPresent = null;
-      const bossId = room.def.boss;
-      if (bossId && pack.bosses && pack.bosses[bossId] && !this.flags["boss_" + bossId]) {
+      const spawnBossAt = (bossId, fracX) => {
         const bdef = pack.bosses[bossId];
-        const gx = Math.floor(room.cols * 0.62), gy = room.rows - 1;
-        // سطح الأرضية: ابحث عن أعلى بلاطة صلبة في العمود
+        const gx = Math.floor(room.cols * fracX), gy = room.rows - 1;
         let groundRow = gy;
         for (let ry = 0; ry < room.rows; ry++) {
-          if (room.tiles[ry * room.cols + gx] === 1) { groundRow = ry; break; }
+          const code = room.tiles[ry * room.cols + gx];
+          if (code === 1 || code === 4) { groundRow = ry; break; }
         }
         const bx = gx * T, by = groundRow * T - bdef.h;
         const boss = new HK.Boss(this, bossId, bdef, bx, by);
         boss.locking = room.def.bossLock !== false;
         this.enemies.push(boss);
-        if (boss.locking) this.bossActive = boss;
-        bossToPresent = boss;
+        return boss;
+      };
+      if (room.def.bossIds && room.def.bossIds.length) {
+        const ids = room.def.bossIds.filter((bid) => pack.bosses && pack.bosses[bid] && !this.flags["boss_" + bid]);
+        if (ids.length) {
+          const spawned = ids.map((bid, i) => {
+            const boss = spawnBossAt(bid, 0.35 + i * 0.22);
+            boss._slot = i;
+            boss.locking = room.def.bossLock !== false;
+            boss._watcherEngaged = false;
+            return boss;
+          });
+          if (room.def.bossLock !== false) {
+            this.bossActive = spawned[0];
+            this._bossGroup = spawned;
+          }
+          bossToPresent = spawned[0];
+        }
+      } else {
+        const bossId = room.def.boss;
+        if (bossId && pack.bosses && pack.bosses[bossId] && !this.flags["boss_" + bossId]) {
+          const boss = spawnBossAt(bossId, room.def.bossHorde ? 0.5 : 0.62);
+          if (bossId === "mantis_lords") {
+            boss._slot = 0;
+            // نسختان إضافيتان بسلوك مختلف (ثلاث سيدات)
+            const b2 = spawnBossAt(bossId, 0.4); b2._slot = 1; b2.hp = b2.maxHp;
+            const b3 = spawnBossAt(bossId, 0.8); b3._slot = 2; b3.hp = b3.maxHp;
+            b2.locking = boss.locking; b3.locking = boss.locking;
+            this._bossGroup = [boss, b2, b3];
+          }
+          if (boss.locking) this.bossActive = boss;
+          bossToPresent = boss;
+          if (bossId === "mantis_lords") bossToPresent._slot = 0;
+        }
       }
 
       // اللاعب
@@ -4308,6 +5333,7 @@ window.__BUILD__ = "fc22f64b64";
       this.flags = s.flags || {};
       this.charmOwned = (s.charms && s.charms.owned) || [];
       this.charmEquipped = (s.charms && s.charms.equipped) || [];
+      this.stationsDiscovered = Array.isArray(s.stations) ? s.stations.slice() : [];
       this.nailLevel = U.clamp(parseInt(s.nailLevel, 10) || 1, 1, 4);
       this.notches = Math.max(3, parseInt(s.notches, 10) || 3);
       this.vesselFragments = Math.max(0, parseInt(s.vesselFragments, 10) || 0);
@@ -4316,6 +5342,12 @@ window.__BUILD__ = "fc22f64b64";
       this.stats = (s.stats && typeof s.stats === "object") ? s.stats : { deaths: 0, kills: 0, endings: [] };
       if (this.player) {
         this.player.nailLevel = this.nailLevel;
+        const un = s.unlocked || {};
+        this.player.unlocked.wallJump = !!un.wallJump || !!this.flags["ability_wallJump"];
+        this.player.unlocked.superDash = !!un.superDash || !!this.flags["ability_superDash"];
+        this.player.unlocked.dash = un.dash !== false;
+        this.player.unlocked.spell = un.spell !== false;
+        if (s.spells && typeof s.spells === "object") this.player.spellsState = Object.assign({ spirit: 1, dive: 0, wraiths: 0 }, s.spells);
         if (HK.Charms && HK.Charms.recompute) HK.Charms.recompute(this.player);
       }
     },
@@ -4325,10 +5357,26 @@ window.__BUILD__ = "fc22f64b64";
       this.flags = this.flags || {};
       const isNew = !this.flags["boss_" + boss.type];
       this.flags["boss_" + boss.type] = true;
+      // مكافآت خاصة بالزعماء
+      if (boss.type === "mantis_lords" && !this.flags["ability_wallJump"]) {
+        this.flags["ability_wallJump"] = true;
+        if (this.player) this.player.unlocked.wallJump = true;
+        HK.UI.toast("سقطت سيدات السرعوف! حصلت على «مخالب السرعوف» — قفز جداري!", 3600);
+        HK.Audio.sfx("charmGet");
+      }
       const wasLocking = this.bossActive === boss;
-      if (wasLocking) this.bossActive = null;
-      HK.UI.hideBossBar();
-      if (this.area) HK.Audio.setMusic(this.area.music);
+      // مجموعة زعماء (/watchers): يبقى القفل حتى سقوط الكل
+      const groupAlive = this._bossGroup && this._bossGroup.some((b) => b !== boss && b.alive);
+      if (wasLocking && !groupAlive) this.bossActive = null;
+      else if (groupAlive) {
+        const next = this._bossGroup.find((b) => b !== boss && b.alive);
+        if (next) this.bossActive = next;
+      }
+      if (!groupAlive) {
+        HK.UI.hideBossBar();
+        if (this.area) HK.Audio.setMusic(this.area.music);
+        if (this._bossGroup) this._bossGroup = null;
+      }
       if (isNew) {
         HK.UI.toast("سقط «" + boss.def.name + "»! + " + (boss.def.geo || 0) + " جيو على الأرض", 3000);
         HK.UI.showBanner(boss.def.name, "هُزم الحارس", 2200);
@@ -4501,7 +5549,7 @@ window.__BUILD__ = "fc22f64b64";
       // عدّ الميرقات من الأعلام (مصدر الحقيقة)
       const grubs = Object.keys(flags).filter((k) => k.startsWith("grub_") && flags[k]).map((k) => k.slice(5));
       return {
-        game: "hollow16", v: 2,
+        game: "hollow16", v: 3,
         savedAt: Date.now(),
         playTime: Math.round(this.playTime || 0),
         area: this.areaId, room: this.roomId, spawn: this.currentSpawn || "default",
@@ -4513,7 +5561,8 @@ window.__BUILD__ = "fc22f64b64";
         nailLevel: this.nailLevel || 1,
         notches: this.notches || 3,
         unlocked: p ? p.unlocked : { dash: true, spell: true },
-        spells: { spirit: 1, dive: 0, wraiths: 0 },
+        spells: p && p.spellsState ? Object.assign({}, p.spellsState) : { spirit: 1, dive: 0, wraiths: 0 },
+        stations: (this.stationsDiscovered || []).slice(),
         charms: {
           owned: (this.charmOwned || []).slice(),
           equipped: (this.charmEquipped || []).slice(),

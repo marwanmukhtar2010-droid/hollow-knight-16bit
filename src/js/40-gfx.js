@@ -283,6 +283,8 @@
             const above = ty > 0 ? room.tiles[(ty - 1) * room.cols + tx] : 0;
             idx = above === 1 ? ts.fill : ts.top;
           } else if (code === 2) idx = ts.platform;
+          else if (code === 4) idx = ts.breakable !== undefined ? ts.breakable : ts.top;
+          else if (code === 5) idx = ts.acid !== undefined ? ts.acid : ts.spikes;
           else idx = ts.spikes;
           ctx.drawImage(tImg, idx * cell, 0, cell, cell, tx * cell, ty * cell, cell, cell);
         }
@@ -315,7 +317,14 @@
       }
       if (room.def.bench) drawProp("bench", room.def.bench.col, room.def.bench.row);
       for (const sg of room.def.signs || []) drawProp("sign", sg.col, sg.row);
-
+      for (const st of room.def.stations || []) {
+        drawProp("station", st.col, st.row);
+        ctx.save(); ctx.globalCompositeOperation = "lighter";
+        ctx.globalAlpha = 0.16 + 0.08 * Math.sin(time * 2.6 + st.col);
+        ctx.fillStyle = "#ffd58a";
+        ctx.beginPath(); ctx.ellipse((st.col + 0.5) * HK.T, (st.row + 1) * HK.T - 24, 14, 17, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
       // الشخصيات (NPC): أشكال مقنّعة ملوّنة
       for (const npc of room.def.npcs || []) {
         const nx = Math.round((npc.col + 0.5) * HK.T), ny = Math.round((npc.row + 1) * HK.T);
